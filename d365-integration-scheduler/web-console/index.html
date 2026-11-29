@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIS Web Console · D365 Integration Scheduler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1419; --panel:#161d24; --panel2:#1c252e; --line:#26323d; --text:#e6edf3; --muted:#8b9aa8;
+  --accent:#2dd4bf; --accent-ink:#04201c; --warn:#f5b84a; --bad:#f87171; --good:#4ade80;
+  --t-import:#60a5fa; --t-export:#c084fc; --t-exec:#94a3b8; --t-upload:#2dd4bf; --t-download:#f5b84a; --t-proc:#94a3b8;
+  --radius:10px; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.brand .logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#0ea5e9);display:grid;place-items:center;color:var(--accent-ink);font-weight:700;font-family:var(--mono)}
+.brand b{display:block;font-size:15px}.brand small{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:8px;color:var(--muted);font-weight:500}
+.nav button:hover{background:var(--panel2);color:var(--text)}
+.nav button.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
+.nav .count{font-family:var(--mono);font-size:12px;background:var(--bg);padding:1px 7px;border-radius:20px}
+.side-foot{margin-top:auto;display:grid;gap:8px}
+main{padding:28px 34px;max-width:1280px;width:100%}
+header.page{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+header.page h1{margin:0;font-size:24px;font-weight:600}
+header.page p{margin:4px 0 0;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--panel2);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:500;display:inline-flex;gap:8px;align-items:center}
+.btn:hover{border-color:#3a4a58}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.kpi .v{font-size:30px;font-weight:600;font-family:var(--mono)}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.card h3{margin:0 0 12px;font-size:14px;font-weight:600}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tr:hover td{background:rgba(255,255,255,.015)}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px;border-radius:20px;border:1px solid currentColor}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.t-Import{color:var(--t-import)}.t-Export{color:var(--t-export)}.t-ExecutionMonitor{color:var(--t-exec)}
+.t-Upload{color:var(--t-upload)}.t-Download{color:var(--t-download)}.t-ProcessingMonitor{color:var(--t-proc)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.timeline{display:grid;gap:6px}
+.tl-row{display:grid;grid-template-columns:150px 1fr 120px;gap:12px;align-items:center;font-size:13px}
+.bar{height:8px;background:var(--panel2);border-radius:6px;position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;width:3px;border-radius:2px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:10}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:11;transform:translateX(100%);transition:transform .2s ease;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.drawer header h2{margin:0;font-size:18px}
+.drawer .body{padding:20px 22px;overflow:auto;flex:1}
+.drawer footer{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+fieldset{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 16px;margin:0 0 16px}
+legend{padding:0 6px;color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.fields .full{grid-column:1/-1}
+label.f{display:grid;gap:5px;font-size:12.5px;color:var(--muted)}
+label.f input[type=text],label.f input[type=number],label.f input[type=url],label.f input[type=datetime-local],label.f select,label.f textarea{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px;color:var(--text);width:100%}
+label.f input:focus,label.f select:focus,label.f textarea:focus{outline:2px solid rgba(45,212,191,.35);border-color:var(--accent)}
+label.chk{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+label.chk input{accent-color:var(--accent);width:15px;height:15px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:6px 14px;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.types button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:12px;display:grid;gap:3px}
+.types button b{font-size:13.5px}.types button span{font-size:12px;color:var(--muted)}
+.types button.on{border-color:var(--accent);background:rgba(45,212,191,.07)}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:8px;display:grid;gap:2px}
+.next .err{color:var(--bad)}
+pre.xml{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:16px;overflow:auto;max-height:65vh;font-family:var(--mono);font-size:12px;color:#b8c7d4;white-space:pre}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:9px;transition:.2s;z-index:20}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+@media (max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.side-foot{margin:0}.kpis{grid-template-columns:repeat(2,1fr)}.fields,.types{grid-template-columns:1fr}main{padding:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">RIS</div><div><b>Integration Console</b><small>D365 F&amp;O · SCM</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <label class="btn sm" style="justify-content:center">Import Schedule.xml<input type="file" id="fileIn" accept=".xml" hidden></label>
+      <button class="btn sm primary" style="justify-content:center" data-go="xml">Export Schedule.xml</button>
+    </div>
+  </aside>
+  <main id="view"></main>
+</div>
+<div class="scrim" id="scrim"></div>
+<section class="drawer" id="drawer" aria-modal="true" role="dialog"></section>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- constants mirrored from Common/Contracts ---------- */
+const PKG = 'data/DataManagementDefinitionGroups/Microsoft.Dynamics.DataEntities.';
+const DEFAULT_PATHS = {
+  GetAzureWriteUrlActionPath: PKG+'GetAzureWriteUrl', GetExecutionSummaryStatusActionPath: PKG+'GetExecutionSummaryStatus',
+  GetExportedPackageUrlActionPath: PKG+'GetExportedPackageUrl', GetExecutionSummaryPageUrlActionPath: PKG+'GetExecutionSummaryPageUrl',
+  ImportFromPackageActionPath: PKG+'ImportFromPackage', ExportToPackageActionPath: PKG+'ExportToPackage',
+  GetImportTargetErrorKeysFileUrlPath: PKG+'GetImportTargetErrorKeysFileUrl', GenerateImportTargetErrorKeysFilePath: PKG+'GenerateImportTargetErrorKeysFile',
+  GetExecutionErrorsPath: PKG+'GetExecutionErrors', GetMessageStatusActionPath: PKG+'GetMessageStatus'
+};
+const NS = 'RecurringIntegrationsScheduler.Job.';
+const TYPES = {
+  Import:            {api:'Package API',  desc:'Upload data packages from a folder and import them', monitor:'ExecutionMonitor'},
+  Export:            {api:'Package API',  desc:'Export a data project and download the package'},
+  ExecutionMonitor:  {api:'Package API',  desc:'Track import execution status and fetch error files'},
+  Upload:            {api:'Recurring integrations', desc:'Enqueue files to a recurring data job', monitor:'ProcessingMonitor'},
+  Download:          {api:'Recurring integrations', desc:'Dequeue files produced by a recurring export job'},
+  ProcessingMonitor: {api:'Recurring integrations', desc:'Check message status of enqueued files'}
+};
+/* field spec: [key, label, kind, default, opts] kind: text|num|bool|select|path */
+const F = {
+  folders: {
+    Import:[['InputDir','Input folder','text','C:\\RIS\\Import\\Input'],['UploadSuccessDir','Upload success folder','text','C:\\RIS\\Import\\Success'],['UploadErrorsDir','Upload errors folder','text','C:\\RIS\\Import\\Errors']],
+    Export:[['DownloadSuccessDir','Download folder','text','C:\\RIS\\Export\\Out'],['DownloadErrorsDir','Errors folder','text','C:\\RIS\\Export\\Errors']],
+    ExecutionMonitor:[['UploadSuccessDir','Upload success folder (watched)','text','C:\\RIS\\Import\\Success'],['ProcessingSuccessDir','Processing success folder','text','C:\\RIS\\Import\\Processed'],['ProcessingErrorsDir','Processing errors folder','text','C:\\RIS\\Import\\Failed']],
+    Upload:[['InputDir','Input folder','text','C:\\RIS\\Upload\\Input'],['UploadSuccessDir','Upload success folder','text','C:\\RIS\\Upload\\Success'],['UploadErrorsDir','Upload errors folder','text','C:\\RIS\\Upload\\Errors']],
+    Download:[['DownloadSuccessDir','Download folder','text','C:\\RIS\\Download\\Out'],['DownloadErrorsDir','Errors folder','text','C:\\RIS\\Download\\Errors']],
+    ProcessingMonitor:[['UploadSuccessDir','Upload success folder (watched)','text','C:\\RIS\\Upload\\Success'],['ProcessingSuccessDir','Processing success folder','text','C:\\RIS\\Upload\\Processed'],['ProcessingErrorsDir','Processing errors folder','text','C:\\RIS\\Upload\\Failed']]
+  },
+  options: {
+    Import:[['DataProject','Data project','text',''],['Company','Legal entity','text','USMF'],['SearchPattern','Search pattern','text','*.zip'],['OrderBy','Order files by','select','Created',['Created','Modified','FileName','Size']],
+      ['ReverseOrder','Descending order','bool',false],['ExecuteImport','Execute import','bool',true],['OverwriteDataProject','Overwrite data project','bool',false],['InputFilesArePackages','Input files are packages','bool',true],
+      ['PackageTemplate','Package template (optional)','text',''],['StatusFileExtension','Status file extension','text','.Status'],['DelayBetweenFiles','Delay between files (s)','num',1],
+      ['MultiCompanyImport','Multi-company import','bool',false],['GetLegalEntityFromSubfolder','Legal entity from subfolder','bool',false],['GetLegalEntityFromFilename','Legal entity from filename','bool',false],
+      ['FilenameSeparator','Filename separator','text','_'],['LegalEntityTokenPosition','Legal entity token position','num',1]],
+    Export:[['DataProject','Data project','text',''],['Company','Legal entity','text','USMF'],['UnzipPackage','Unzip package','bool',true],['AddTimestamp','Add timestamp to file name','bool',true],
+      ['DeletePackage','Delete package after unzip','bool',false],['DelayBetweenFiles','Delay between attempts (s)','num',1],['DelayBetweenStatusCheck','Delay between status checks (s)','num',5]],
+    ExecutionMonitor:[['StatusFileExtension','Status file extension','text','.Status'],['DelayBetweenStatusCheck','Delay between status checks (s)','num',5],['GetImportTargetErrorKeysFile','Download error keys file','bool',true],
+      ['GetExecutionErrors','Download execution errors','bool',true],['PackageTemplate','Package template (optional)','text','']],
+    Upload:[['ActivityId','Recurring data job activity ID','text',''],['EntityName','Entity name','text',''],['Company','Legal entity','text','USMF'],['IsDataPackage','Files are data packages','bool',false],
+      ['SearchPattern','Search pattern','text','*.*'],['OrderBy','Order files by','select','Created',['Created','Modified','FileName','Size']],['ReverseOrder','Descending order','bool',false],
+      ['UploadInOrder','Upload in order (wait for each)','bool',false],['StatusFileExtension','Status file extension','text','.Status'],['DelayBetweenFiles','Delay between files (s)','num',1],
+      ['GetLegalEntityFromSubfolder','Legal entity from subfolder','bool',false],['GetLegalEntityFromFilename','Legal entity from filename','bool',false],['FilenameSeparator','Filename separator','text','_'],['LegalEntityTokenPosition','Legal entity token position','num',1]],
+    Download:[['ActivityId','Recurring data job activity ID','text',''],['UnzipPackage','Unzip package','bool',true],['AddTimestamp','Add timestamp to file name','bool',true],['DeletePackage','Delete package after unzip','bool',false],['DelayBetweenFiles','Delay between files (s)','num',1]],
+    ProcessingMonitor:[['StatusFileExtension','Status file extension','text','.Status']]
+  },
+  paths: {
+    Import:['GetAzureWriteUrlActionPath','ImportFromPackageActionPath'],
+    Export:['ExportToPackageActionPath','GetExecutionSummaryStatusActionPath','GetExportedPackageUrlActionPath'],
+    ExecutionMonitor:['GetExecutionSummaryStatusActionPath','GetExecutionSummaryPageUrlActionPath','GetImportTargetErrorKeysFileUrlPath','GenerateImportTargetErrorKeysFilePath','GetExecutionErrorsPath'],
+    Upload:[], Download:[], ProcessingMonitor:[]
+  }
+};
+const CRON_EXAMPLES = [
+  ['0 0/15 * * * ?','Every 15 minutes'],['0 0 * * * ?','Every hour, on the hour'],['0 0 2 * * ?','Every day at 02:00'],
+  ['0 30 6 ? * MON-FRI','Weekdays at 06:30'],['0 0 22 L * ?','Last day of the month at 22:00'],['0 0 8-18/2 ? * MON-FRI','Every 2 hours 08–18, weekdays']
+];
+
+/* ---------- state ---------- */
+const KEY='ris-console-v1';
+const blank = () => ({instances:[], apps:[], jobs:[]});
+let S = null;
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || seed(); }catch(e){ return seed(); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} render(); }
+function uid(){ return Math.random().toString(36).slice(2,10); }
+function seed(){
+  const inst={id:uid(),name:'Contoso UAT',AosUri:'https://contoso-uat.sandbox.operations.dynamics.com',AadTenant:'contoso.onmicrosoft.com',AzureAuthEndpoint:'https://login.microsoftonline.com',UseADAL:false};
+  const app={id:uid(),name:'RIS service principal',ClientId:'00000000-0000-0000-0000-000000000000',auth:'service'};
+  const j1=newJob('Import',{name:'Customers import',group:'Master data',instance:inst.id,app:app.id});
+  j1.data.DataProject='CustomersV3 import';
+  const j2=newJob('Export',{name:'Released products export',group:'Master data',instance:inst.id,app:app.id});
+  j2.data.DataProject='Products export'; j2.trigger={kind:'cron',cron:'0 0 2 * * ?'};
+  const j3=newJob('Upload',{name:'Sales orders enqueue',group:'Sales',instance:inst.id,app:app.id});
+  j3.data.EntityName='Sales order headers V2'; j3.trigger={kind:'simple',minutes:30,start:''};
+  return {instances:[inst],apps:[app],jobs:[j1,j2,j3]};
+}
+function defaults(type){
+  const d={};
+  [...(F.folders[type]||[]),...(F.options[type]||[])].forEach(([k,,,v])=>d[k]=v);
+  (F.paths[type]||[]).forEach(k=>d[k]=DEFAULT_PATHS[k]);
+  Object.assign(d,{RetryCount:3,RetryDelay:60,PauseJobOnException:true,IndefinitePause:false,LogVerbose:false});
+  return d;
+}
+function newJob(type,o={}){
+  return Object.assign({id:uid(),type,name:'',group:'Default',description:'',instance:S?.instances?.[0]?.id||'',app:S?.apps?.[0]?.id||'',
+    paused:false,data:defaults(type),trigger:{kind:'cron',cron:'0 0/15 * * * ?'},withMonitor:!!TYPES[type].monitor,
+    monitorTrigger:{kind:'cron',cron:'0 0/5 * * * ?'}},o);
+}
+
+/* ---------- Quartz cron: next fire times ---------- */
+const MON={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
+const DOW={SUN:1,MON:2,TUE:3,WED:4,THU:5,FRI:6,SAT:7};
+function parseField(src,min,max,names){
+  const set=new Set(); let special=null;
+  for(const part of src.toUpperCase().split(',')){
+    if(part==='?'||part==='*'){ for(let i=min;i<=max;i++) set.add(i); if(part==='?') special='any'; continue; }
+    if(part==='L'){ special='L'; continue; }
+    let [range,step]=part.split('/'); step=step?parseInt(step,10):1;
+    if(!(step>0)) throw Error('bad step '+part);
+    let a,b;
+    if(range==='*'){a=min;b=max;}
+    else if(range.includes('-')){[a,b]=range.split('-').map(x=>val(x,names));}
+    else {a=val(range,names); b=part.includes('/')?max:a;}
+    if([a,b].some(x=>isNaN(x)||x<min||x>max)) throw Error('out of range: '+part);
+    for(let i=a;i<=b;i+=step) set.add(i);
+  }
+  return {set,special};
+}
+function val(x,names){ return names&&names[x]!==undefined?names[x]:parseInt(x,10); }
+function nextRuns(expr,count=5,from=new Date()){
+  const p=expr.trim().split(/\s+/);
+  if(p.length<6||p.length>7) throw Error('Quartz cron needs 6 or 7 fields (sec min hour day month weekday [year])');
+  const [s,m,h,dom,mon,dow]=[parseField(p[0],0,59),parseField(p[1],0,59),parseField(p[2],0,23),parseField(p[3],1,31),parseField(p[4],1,12,MON),parseField(p[5],1,7,DOW)];
+  if(p[3]!=='?'&&p[5]!=='?') throw Error("Quartz requires '?' in either day-of-month or day-of-week");
+  const out=[]; const d=new Date(from.getTime()); d.setMilliseconds(0); d.setSeconds(d.getSeconds()+1);
+  let guard=0;
+  while(out.length<count && guard++<400000){
+    const lastDay=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    const domOk = dom.special==='L' ? d.getDate()===lastDay : dom.set.has(d.getDate());
+    const dayOk = p[3]==='?' ? dow.set.has(d.getDay()+1) : domOk;
+    if(!mon.set.has(d.getMonth()+1)){ d.setMonth(d.getMonth()+1,1); d.setHours(0,0,0); continue; }
+    if(!dayOk){ d.setDate(d.getDate()+1); d.setHours(0,0,0); continue; }
+    if(!h.set.has(d.getHours())){ d.setHours(d.getHours()+1,0,0); continue; }
+    if(!m.set.has(d.getMinutes())){ d.setMinutes(d.getMinutes()+1,0); continue; }
+    if(!s.set.has(d.getSeconds())){ d.setSeconds(d.getSeconds()+1); continue; }
+    out.push(new Date(d)); d.setSeconds(d.getSeconds()+1);
+  }
+  return out;
+}
+function triggerRuns(t,count=5){
+  if(t.kind==='cron') return nextRuns(t.cron,count);
+  const step=(+t.minutes||1)*60000; let start=t.start?new Date(t.start):new Date(); const now=Date.now();
+  if(start.getTime()<now){ const k=Math.ceil((now-start.getTime())/step); start=new Date(start.getTime()+k*step); }
+  return Array.from({length:count},(_,i)=>new Date(start.getTime()+i*step));
+}
+function describeTrigger(t){ return t.kind==='cron' ? (CRON_EXAMPLES.find(c=>c[0]===t.cron)?.[1]||t.cron) : `Every ${t.minutes} min`; }
+const fmt=d=>d.toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+
+/* ---------- Quartz XML ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function jobMap(job,type){
+  const inst=S.instances.find(i=>i.id===job.instance)||{}; const app=S.apps.find(a=>a.id===job.app)||{};
+  const service=(app.auth||'service')==='service';
+  const keys=new Set([...(F.folders[type]||[]),...(F.options[type]||[])].map(f=>f[0]).concat(F.paths[type]||[],['RetryCount','RetryDelay','PauseJobOnException','IndefinitePause','LogVerbose']));
+  const map={AadTenant:inst.AadTenant,AzureAuthEndpoint:inst.AzureAuthEndpoint,AosUri:inst.AosUri,UseADAL:!!inst.UseADAL,AadClientId:app.ClientId,UseServiceAuthentication:service};
+  keys.forEach(k=>{ if(job.data[k]!==undefined) map[k]=job.data[k]; else if(DEFAULT_PATHS[k]) map[k]=DEFAULT_PATHS[k]; });
+  if(type==='Import') map.ExecutionJobPresent=!!job.withMonitor;
+  if(type==='Upload') map.ProcessingJobPresent=!!job.withMonitor;
+  if(service) map.AadClientSecret='__SET_ENCRYPTED_SECRET_IN_RIS_APP__';
+  else { map.UserName=app.UserName||''; map.UserPassword='__SET_ENCRYPTED_PASSWORD_IN_RIS_APP__'; }
+  return map;
+}
+function jobXml(name,group,desc,type,map){
+  const entries=Object.entries(map).map(([k,v])=>`        <entry>\n          <key>${esc(k)}</key>\n          <value>${esc(typeof v==='boolean'?(v?'True':'False'):v)}</value>\n        </entry>`).join('\n');
+  return `    <job>\n      <name>${esc(name)}</name>\n      <group>${esc(group)}</group>\n      <description>${esc(desc)}</description>\n      <job-type>${NS}${type}, ${NS}${type}</job-type>\n      <durable>true</durable>\n      <recover>false</recover>\n      <job-data-map>\n${entries}\n      </job-data-map>\n    </job>`;
+}
+function trigXml(name,group,t){
+  const tn=`Trigger for job ${name}-${group}`;
+  if(t.kind==='cron') return `    <trigger>\n      <cron>\n        <name>${esc(tn)}</name>\n        <group>${esc(group)}</group>\n        <description>${esc(tn)}</description>\n        <job-name>${esc(name)}</job-name>\n        <job-group>${esc(group)}</job-group>\n        <cron-expression>${esc(t.cron)}</cron-expression>\n      </cron>\n    </trigger>`;
+  const start=(t.start?new Date(t.start):new Date()).toISOString();
+  return `    <trigger>\n      <simple>\n        <name>${esc(tn)}</name>\n        <group>${esc(group)}</group>\n        <description>${esc(tn)}</description>\n        <job-name>${esc(name)}</job-name>\n        <job-group>${esc(group)}</job-group>\n        <start-time>${start}</start-time>\n        <repeat-count>-1</repeat-count>\n        <repeat-interval>${(+t.minutes||1)*60000}</repeat-interval>\n      </simple>\n    </trigger>`;
+}
+function buildXml(){
+  const parts=[];
+  S.jobs.forEach(j=>{
+    parts.push(jobXml(j.name,j.group,j.description,j.type,jobMap(j,j.type)), trigXml(j.name,j.group,j.trigger));
+    const mt=TYPES[j.type].monitor;
+    if(mt && j.withMonitor){
+      const mn=j.name+' (monitor)'; const md=Object.assign(defaults(mt),j.data);
+      parts.push(jobXml(mn,j.group,'Monitor for '+j.name,mt,jobMap({...j,data:md},mt)), trigXml(mn,j.group,j.monitorTrigger));
+    }
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Generated by RIS Web Console. Secrets are placeholders: set them in the RIS App or replace with encrypted values. -->\n<job-scheduling-data xmlns="http://quartznet.sourceforge.net/JobSchedulingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.0">\n  <processing-directives>\n    <overwrite-existing-data>true</overwrite-existing-data>\n  </processing-directives>\n  <schedule>\n${parts.join('\n')}\n  </schedule>\n</job-scheduling-data>\n`;
+}
+function importXml(text){
+  const doc=new DOMParser().parseFromString(text,'application/xml');
+  if(doc.querySelector('parsererror')) throw Error('Not a valid XML file');
+  const q=(el,t)=>el.getElementsByTagNameNS('*',t)[0]?.textContent?.trim()??'';
+  const triggers={};
+  [...doc.getElementsByTagNameNS('*','trigger')].forEach(tr=>{
+    const c=tr.getElementsByTagNameNS('*','cron')[0], s=tr.getElementsByTagNameNS('*','simple')[0], el=c||s;
+    if(!el) return;
+    triggers[q(el,'job-group')+'|'+q(el,'job-name')] = c ? {kind:'cron',cron:q(c,'cron-expression')} : {kind:'simple',minutes:Math.round((+q(s,'repeat-interval')||60000)/60000),start:q(s,'start-time').slice(0,16)};
+  });
+  const jobs=[]; let n=0;
+  [...doc.getElementsByTagNameNS('*','job')].forEach(je=>{
+    const type=(q(je,'job-type').split(',')[0]||'').replace(NS,'').trim();
+    if(!TYPES[type]) return;
+    const data={}; [...je.getElementsByTagNameNS('*','entry')].forEach(e=>{ let v=q(e,'value'); const k=q(e,'key'); if(v==='True'||v==='False') v=v==='True'; else if(/^\d+$/.test(v)&&!['Company','ActivityId','FilenameSeparator'].includes(k)) v=+v; data[k]=v; });
+    let inst=S.instances.find(i=>i.AosUri===data.AosUri);
+    if(!inst && data.AosUri){ inst={id:uid(),name:new URL(data.AosUri).hostname.split('.')[0],AosUri:data.AosUri,AadTenant:data.AadTenant||'',AzureAuthEndpoint:data.AzureAuthEndpoint||'https://login.microsoftonline.com',UseADAL:!!data.UseADAL}; S.instances.push(inst); }
+    let app=S.apps.find(a=>a.ClientId===data.AadClientId);
+    if(!app && data.AadClientId){ app={id:uid(),name:'App '+data.AadClientId.slice(0,8),ClientId:data.AadClientId,auth:data.UseServiceAuthentication===false?'user':'service',UserName:data.UserName||''}; S.apps.push(app); }
+    ['AadClientSecret','UserPassword','UserName','AosUri','AadTenant','AzureAuthEndpoint','UseADAL','AadClientId','UseServiceAuthentication'].forEach(k=>delete data[k]);
+    const name=q(je,'name'), group=q(je,'group');
+    jobs.push(Object.assign(newJob(type),{name,group,description:q(je,'description'),instance:inst?.id||'',app:app?.id||'',data:Object.assign(defaults(type),data),
+      trigger:triggers[group+'|'+name]||{kind:'cron',cron:'0 0/15 * * * ?'},withMonitor:false}));
+    n++;
+  });
+  S.jobs.push(...jobs); return n;
+}
+
+/* ---------- UI ---------- */
+let route='overview', filter='';
+const $=s=>document.querySelector(s);
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2200); }
+function renderNav(){
+  const items=[['overview','Overview'],['jobs','Jobs',S.jobs.length],['instances','D365 instances',S.instances.length],['apps','App registrations',S.apps.length],['cron','Cron helper'],['xml','Schedule.xml']];
+  $('#nav').innerHTML=items.map(([k,l,c])=>`<button class="${route===k?'on':''}" data-go="${k}">${l}${c!==undefined?`<span class="count">${c}</span>`:''}</button>`).join('');
+}
+function tag(t){ return `<span class="tag t-${t}">${t.replace(/([a-z])([A-Z])/g,'$1 $2')}</span>`; }
+function page(title,sub,actions=''){ return `<header class="page"><div><h1>${title}</h1><p>${sub}</p></div><div class="row">${actions}</div></header>`; }
+
+function viewOverview(){
+  const upcoming=[]; S.jobs.filter(j=>!j.paused).forEach(j=>{ try{ triggerRuns(j.trigger,3).forEach(d=>upcoming.push({d,j})); }catch(e){} });
+  upcoming.sort((a,b)=>a.d-b.d);
+  const byType=Object.keys(TYPES).map(t=>[t,S.jobs.filter(j=>j.type===t).length]);
+  const horizon=24*3600e3, now=Date.now();
+  const lanes=S.jobs.map(j=>{ let pts=[]; try{ pts=triggerRuns(j.trigger,200).filter(d=>d-now<horizon); }catch(e){} return {j,pts}; });
+  return page('Overview','Scheduled file integrations to and from Dynamics 365 Finance & Supply Chain Management.',`<button class="btn primary" data-new>+ New job</button>`)+
+  `<div class="grid kpis">
+    <div class="card kpi"><div class="l">Jobs</div><div class="v">${S.jobs.length}</div></div>
+    <div class="card kpi"><div class="l">Active</div><div class="v" style="color:var(--good)">${S.jobs.filter(j=>!j.paused).length}</div></div>
+    <div class="card kpi"><div class="l">Instances</div><div class="v">${S.instances.length}</div></div>
+    <div class="card kpi"><div class="l">Runs next 24h</div><div class="v">${lanes.reduce((a,l)=>a+l.pts.length,0)}</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:16px">
+    <div class="card"><h3>Next 24 hours</h3>${lanes.length?`<div class="timeline">${lanes.map(({j,pts})=>`<div class="tl-row"><span>${esc(j.name)}</span><div class="bar">${pts.map(d=>`<i class="t-${j.type}" style="left:${((d-now)/horizon*100).toFixed(2)}%;background:currentColor"></i>`).join('')}</div><span class="mono muted">${j.paused?'paused':pts.length+' runs'}</span></div>`).join('')}
+      <div class="tl-row muted mono" style="font-size:11px"><span></span><div class="row" style="justify-content:space-between"><span>now</span><span>+6h</span><span>+12h</span><span>+18h</span><span>+24h</span></div><span></span></div></div>`:'<div class="empty">No jobs yet.</div>'}</div>
+    <div class="card"><h3>Jobs by type</h3>${byType.map(([t,c])=>`<div class="row" style="justify-content:space-between;padding:6px 0">${tag(t)}<span class="mono">${c}</span></div>`).join('')}</div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Upcoming runs</h3>${upcoming.length?`<table><tr><th>When</th><th>Job</th><th>Type</th><th>Group</th></tr>${upcoming.slice(0,8).map(u=>`<tr><td class="mono">${fmt(u.d)}</td><td>${esc(u.j.name)}</td><td>${tag(u.j.type)}</td><td class="muted">${esc(u.j.group)}</td></tr>`).join('')}</table>`:'<div class="empty">Nothing scheduled.</div>'}</div>`;
+}
+function viewJobs(){
+  const list=S.jobs.filter(j=>(j.name+j.group+j.type).toLowerCase().includes(filter.toLowerCase()));
+  return page('Jobs','Each job becomes a Quartz job + trigger in Schedule.xml.',`<label class="f" style="min-width:220px"><input type="text" id="search" placeholder="Search jobs…" value="${esc(filter)}"></label><button class="btn primary" data-new>+ New job</button>`)+
+  `<div class="card" style="padding:0">${list.length?`<table><tr><th>Name</th><th>Type</th><th>Group</th><th>Instance</th><th>Schedule</th><th>Next run</th><th></th></tr>${list.map(j=>{
+    let nx='—'; try{ nx=fmt(triggerRuns(j.trigger,1)[0]); }catch(e){ nx='<span style="color:var(--bad)">invalid cron</span>'; }
+    const inst=S.instances.find(i=>i.id===j.instance);
+    return `<tr><td><b>${esc(j.name)}</b>${j.withMonitor&&TYPES[j.type].monitor?'<div class="muted" style="font-size:12px">+ '+TYPES[j.type].monitor.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase()+'</div>':''}</td><td>${tag(j.type)}</td><td class="muted">${esc(j.group)}</td><td>${esc(inst?.name||'—')}</td><td class="mono">${esc(describeTrigger(j.trigger))}</td><td class="mono">${j.paused?'<span class="muted">paused</span>':nx}</td>
+    <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-toggle="${j.id}">${j.paused?'Resume':'Pause'}</button> <button class="btn sm" data-edit="${j.id}">Edit</button></td></tr>`;}).join('')}</table>`:'<div class="empty">No jobs match.</div>'}</div>`;
+}
+function viewInstances(){
+  return page('D365 instances','Environments the scheduler connects to. One service can serve many tenants.',`<button class="btn primary" data-new-inst>+ Add instance</button>`)+
+  `<div class="card" style="padding:0">${S.instances.length?`<table><tr><th>Name</th><th>AOS URI</th><th>Tenant</th><th>Auth endpoint</th><th>Jobs</th><th></th></tr>${S.instances.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td class="mono">${esc(i.AosUri)}</td><td class="mono">${esc(i.AadTenant)}</td><td class="mono muted">${esc(i.AzureAuthEndpoint)}</td><td class="mono">${S.jobs.filter(j=>j.instance===i.id).length}</td><td style="text-align:right"><button class="btn sm" data-edit-inst="${i.id}">Edit</button></td></tr>`).join('')}</table>`:'<div class="empty">Add your first Dynamics 365 environment.</div>'}</div>`;
+}
+function viewApps(){
+  return page('App registrations','Microsoft Entra ID applications used to call the D365 APIs.',`<button class="btn primary" data-new-app>+ Add app</button>`)+
+  `<div class="card" style="padding:0">${S.apps.length?`<table><tr><th>Name</th><th>Client ID</th><th>Authentication</th><th>Jobs</th><th></th></tr>${S.apps.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td class="mono">${esc(a.ClientId)}</td><td>${a.auth==='user'?'User (native app) · '+esc(a.UserName||''):'Service (client secret)'}</td><td class="mono">${S.jobs.filter(j=>j.app===a.id).length}</td><td style="text-align:right"><button class="btn sm" data-edit-app="${a.id}">Edit</button></td></tr>`).join('')}</table>`:'<div class="empty">Add an app registration.</div>'}</div>
+  <p class="hint">Secrets are never stored in this browser. The exported XML carries a placeholder that you replace with the encrypted value from the RIS desktop App.</p>`;
+}
+function viewCron(){
+  return page('Cron helper','Quartz.NET cron: seconds minutes hours day-of-month month day-of-week [year].')+
+  `<div class="grid" style="grid-template-columns:1fr 1fr"><div class="card"><label class="f">Expression<input type="text" id="cronTry" class="mono" value="0 0/15 * * * ?"></label><div class="next" id="cronOut"></div></div>
+  <div class="card"><h3>Examples</h3><table>${CRON_EXAMPLES.map(([c,d])=>`<tr><td class="mono"><a href="#" data-cron="${c}" style="color:var(--accent)">${c}</a></td><td class="muted">${d}</td></tr>`).join('')}</table></div></div>`;
+}
+function viewXml(){
+  return page('Schedule.xml','Drop this file next to the RIS service (Server/Schedule.xml) and restart the service.',`<button class="btn" data-copy>Copy</button><button class="btn primary" data-download>Download</button>`)+
+  `<pre class="xml" id="xml"></pre>`;
+}
+function render(){
+  renderNav();
+  const v={overview:viewOverview,jobs:viewJobs,instances:viewInstances,apps:viewApps,cron:viewCron,xml:viewXml}[route]();
+  $('#view').innerHTML=v;
+  if(route==='xml') $('#xml').textContent=buildXml();
+  if(route==='cron') cronPreview($('#cronTry').value,$('#cronOut'));
+  const sr=$('#search'); if(sr){ sr.focus(); sr.setSelectionRange(sr.value.length,sr.value.length); }
+}
+function cronPreview(expr,el){
+  try{ const r=nextRuns(expr,5); el.innerHTML='<span>Next fire times:</span>'+r.map(d=>`<span>→ ${fmt(d)}</span>`).join(''); }
+  catch(e){ el.innerHTML=`<span class="err">${esc(e.message)}</span>`; }
+}
+
+/* ---------- drawers ---------- */
+function openDrawer(html){ $('#drawer').innerHTML=html; $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); }
+function closeDrawer(){ $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
+function field([k,label,kind,,opts],data,prefix='d'){
+  const v=data[k]; const id=prefix+'.'+k;
+  if(kind==='bool') return `<label class="chk"><input type="checkbox" name="${id}" ${v?'checked':''}> ${label}</label>`;
+  if(kind==='select') return `<label class="f">${label}<select name="${id}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  return `<label class="f">${label}<input type="${kind==='num'?'number':'text'}" name="${id}" value="${esc(v)}" ${kind==='num'?'min="0"':''}></label>`;
+}
+function triggerBlock(t,prefix,title){
+  return `<fieldset><legend>${title}</legend>
+    <div class="seg" data-seg="${prefix}"><button type="button" class="${t.kind==='cron'?'on':''}" data-kind="cron">Cron</button><button type="button" class="${t.kind==='simple'?'on':''}" data-kind="simple">Interval</button></div>
+    <input type="hidden" name="${prefix}.kind" value="${t.kind}">
+    <div class="fields" style="margin-top:12px">
+      <div data-k="cron" class="full" ${t.kind!=='cron'?'hidden':''}><label class="f">Cron expression<input type="text" class="mono" name="${prefix}.cron" value="${esc(t.cron||'0 0/15 * * * ?')}" data-cronin="${prefix}"></label>
+        <div class="row" style="margin-top:8px">${CRON_EXAMPLES.slice(0,4).map(([c,d])=>`<button type="button" class="btn sm" data-setcron="${prefix}" data-v="${c}">${d}</button>`).join('')}</div><div class="next" id="nx-${prefix}"></div></div>
+      <label class="f" data-k="simple" ${t.kind!=='simple'?'hidden':''}>Every (minutes)<input type="number" min="1" name="${prefix}.minutes" value="${t.minutes||15}"></label>
+      <label class="f" data-k="simple" ${t.kind!=='simple'?'hidden':''}>Start at<input type="datetime-local" name="${prefix}.start" value="${esc(t.start||'')}"></label>
+    </div></fieldset>`;
+}
+function editJob(id){
+  const isNew=!id; const j=isNew?newJob('Import'):structuredClone(S.jobs.find(x=>x.id===id));
+  const draw=()=>{
+    const mt=TYPES[j.type].monitor;
+    openDrawer(`<header><h2>${isNew?'New job':'Edit job'}</h2><button class="btn sm" data-close>✕</button></header>
+    <form class="body" id="jobForm">
+      ${isNew?`<div class="types">${Object.entries(TYPES).map(([t,m])=>`<button type="button" class="${t===j.type?'on':''}" data-type="${t}"><b class="t-${t}">${t.replace(/([a-z])([A-Z])/g,'$1 $2')}</b><span>${m.desc}</span></button>`).join('')}</div>`:`<p>${tag(j.type)} <span class="muted">· ${TYPES[j.type].api}</span></p>`}
+      <fieldset><legend>General</legend><div class="fields">
+        <label class="f">Job name<input type="text" name="name" value="${esc(j.name)}" required></label>
+        <label class="f">Job group<input type="text" name="group" value="${esc(j.group)}" required></label>
+        <label class="f full">Description<input type="text" name="description" value="${esc(j.description)}"></label>
+        <label class="f">D365 instance<select name="instance">${S.instances.map(i=>`<option value="${i.id}" ${i.id===j.instance?'selected':''}>${esc(i.name)}</option>`).join('')||'<option value="">— add an instance first —</option>'}</select></label>
+        <label class="f">App registration<select name="app">${S.apps.map(a=>`<option value="${a.id}" ${a.id===j.app?'selected':''}>${esc(a.name)}</option>`).join('')||'<option value="">— add an app first —</option>'}</select></label>
+      </div></fieldset>
+      <fieldset><legend>Folders</legend><div class="fields">${(F.folders[j.type]||[]).map(f=>`<div class="full">${field(f,j.data)}</div>`).join('')}</div></fieldset>
+      <fieldset><legend>Options</legend><div class="fields">${(F.options[j.type]||[]).map(f=>field(f,j.data)).join('')}</div></fieldset>
+      ${triggerBlock(j.trigger,'t','Schedule')}
+      ${mt?`<fieldset><legend>Monitoring job</legend><label class="chk"><input type="checkbox" name="withMonitor" ${j.withMonitor?'checked':''}> Also create a ${mt.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase()} job for this ${j.type.toLowerCase()}</label>
+        <div class="fields" style="margin-top:12px">${(F.folders[mt]||[]).slice(1).map(f=>`<div class="full">${field(f,j.data)}</div>`).join('')}</div></fieldset>${triggerBlock(j.monitorTrigger,'mt','Monitoring schedule')}`:''}
+      <fieldset><legend>Retries &amp; error handling</legend><div class="fields">
+        ${field(['RetryCount','Retry count','num'],j.data)}${field(['RetryDelay','Retry delay (s)','num'],j.data)}
+        ${field(['PauseJobOnException','Pause job on exception','bool'],j.data)}${field(['IndefinitePause','Pause indefinitely','bool'],j.data)}
+        ${field(['LogVerbose','Verbose logging','bool'],j.data)}</div></fieldset>
+      ${(F.paths[j.type]||[]).length?`<details><summary class="muted" style="cursor:pointer;margin-bottom:10px">Advanced: OData action paths</summary><div class="fields">${F.paths[j.type].map(k=>`<div class="full">${field([k,k.replace(/ActionPath|Path$/,'').replace(/([a-z])([A-Z])/g,'$1 $2'),'text'],j.data)}</div>`).join('')}</div></details>`:''}
+    </form>
+    <footer>${isNew?'<span></span>':`<button class="btn danger" data-del="${j.id}">Delete job</button>`}<div class="row"><button class="btn" data-close>Cancel</button><button class="btn primary" data-savejob>Save job</button></div></footer>`);
+    ['t','mt'].forEach(p=>{ const i=document.querySelector(`[data-cronin="${p}"]`); if(i) cronPreview(i.value,$('#nx-'+p)); });
+  };
+  draw();
+  const d=$('#drawer');
+  d.onclick=e=>{
+    const tb=e.target.closest('[data-type]'); if(tb){ collect(); const keep={name:j.name,group:j.group,description:j.description,instance:j.instance,app:j.app}; Object.assign(j,newJob(tb.dataset.type),keep,{id:j.id}); draw(); return; }
+    const sg=e.target.closest('[data-seg] button'); if(sg){ const p=sg.parentElement.dataset.seg; const fs=sg.closest('fieldset'); fs.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b===sg)); fs.querySelector(`[name="${p}.kind"]`).value=sg.dataset.kind; fs.querySelectorAll('[data-k]').forEach(x=>x.hidden=x.dataset.k!==sg.dataset.kind); return; }
+    const sc=e.target.closest('[data-setcron]'); if(sc){ const p=sc.dataset.setcron; const i=d.querySelector(`[name="${p}.cron"]`); i.value=sc.dataset.v; cronPreview(i.value,$('#nx-'+p)); return; }
+    if(e.target.closest('[data-close]')) return closeDrawer();
+    const del=e.target.closest('[data-del]'); if(del){ if(confirm('Delete this job?')){ S.jobs=S.jobs.filter(x=>x.id!==j.id); closeDrawer(); save(); toast('Job deleted'); } return; }
+    if(e.target.closest('[data-savejob]')){
+      collect();
+      if(!j.name.trim()) return toast('Give the job a name');
+      try{ triggerRuns(j.trigger,1); if(j.withMonitor&&TYPES[j.type].monitor) triggerRuns(j.monitorTrigger,1); }catch(err){ return toast('Schedule: '+err.message); }
+      if(S.jobs.some(x=>x.id!==j.id&&x.name===j.name&&x.group===j.group)) return toast('A job with this name already exists in the group');
+      const i=S.jobs.findIndex(x=>x.id===j.id); if(i<0) S.jobs.push(j); else S.jobs[i]=j;
+      closeDrawer(); save(); toast('Job saved');
+    }
+  };
+  d.oninput=e=>{ const p=e.target.dataset.cronin; if(p) cronPreview(e.target.value,$('#nx-'+p)); };
+  function collect(){
+    const f=$('#jobForm'); if(!f) return;
+    f.querySelectorAll('[name]').forEach(el=>{
+      const n=el.name, v=el.type==='checkbox'?el.checked:el.type==='number'?+el.value:el.value;
+      if(n.startsWith('d.')) j.data[n.slice(2)]=v;
+      else if(n.startsWith('t.')) j.trigger[n.slice(2)]=v;
+      else if(n.startsWith('mt.')) j.monitorTrigger[n.slice(3)]=v;
+      else j[n]=v;
+    });
+  }
+}
+function editEntity(kind,id){
+  const list=kind==='inst'?S.instances:S.apps; const isNew=!id;
+  const o=isNew?(kind==='inst'?{id:uid(),name:'',AosUri:'https://',AadTenant:'',AzureAuthEndpoint:'https://login.microsoftonline.com',UseADAL:false}:{id:uid(),name:'',ClientId:'',auth:'service',UserName:''}):structuredClone(list.find(x=>x.id===id));
+  const fields = kind==='inst'
+    ? `<label class="f full">Display name<input type="text" name="name" value="${esc(o.name)}"></label><label class="f full">AOS URI<input type="url" name="AosUri" value="${esc(o.AosUri)}"></label>
+       <label class="f">Entra ID tenant<input type="text" name="AadTenant" value="${esc(o.AadTenant)}" placeholder="contoso.onmicrosoft.com"></label><label class="f">Auth endpoint<input type="text" name="AzureAuthEndpoint" value="${esc(o.AzureAuthEndpoint)}"></label>
+       <label class="chk full"><input type="checkbox" name="UseADAL" ${o.UseADAL?'checked':''}> Use legacy ADAL instead of MSAL</label>`
+    : `<label class="f full">Display name<input type="text" name="name" value="${esc(o.name)}"></label><label class="f full">Application (client) ID<input type="text" class="mono" name="ClientId" value="${esc(o.ClientId)}"></label>
+       <label class="f">Authentication<select name="auth"><option value="service" ${o.auth==='service'?'selected':''}>Service (client secret)</option><option value="user" ${o.auth==='user'?'selected':''}>User (native app)</option></select></label>
+       <label class="f">User name (user auth only)<input type="text" name="UserName" value="${esc(o.UserName||'')}"></label>`;
+  openDrawer(`<header><h2>${isNew?'Add':'Edit'} ${kind==='inst'?'instance':'app registration'}</h2><button class="btn sm" data-close>✕</button></header>
+    <form class="body" id="entForm"><fieldset><legend>Details</legend><div class="fields">${fields}</div></fieldset></form>
+    <footer>${isNew?'<span></span>':'<button class="btn danger" data-delent>Delete</button>'}<div class="row"><button class="btn" data-close>Cancel</button><button class="btn primary" data-saveent>Save</button></div></footer>`);
+  $('#drawer').onclick=e=>{
+    if(e.target.closest('[data-close]')) return closeDrawer();
+    if(e.target.closest('[data-delent]')){ const used=S.jobs.filter(j=>(kind==='inst'?j.instance:j.app)===o.id).length; if(used) return toast(`Used by ${used} job(s); reassign them first`); list.splice(list.findIndex(x=>x.id===o.id),1); closeDrawer(); save(); return; }
+    if(e.target.closest('[data-saveent]')){
+      $('#entForm').querySelectorAll('[name]').forEach(el=>o[el.name]=el.type==='checkbox'?el.checked:el.value.trim());
+      if(!o.name) return toast('Name is required');
+      if(kind==='inst'){ try{ new URL(o.AosUri); }catch(err){ return toast('AOS URI must be a full URL'); } }
+      const i=list.findIndex(x=>x.id===o.id); if(i<0) list.push(o); else list[i]=o; closeDrawer(); save(); toast('Saved');
+    }
+  };
+  $('#drawer').oninput=null;
+}
+
+/* ---------- global events ---------- */
+document.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]'); if(go){ route=go.dataset.go; render(); return; }
+  if(e.target.closest('[data-new]')) return editJob();
+  const ed=e.target.closest('[data-edit]'); if(ed) return editJob(ed.dataset.edit);
+  const tg=e.target.closest('[data-toggle]'); if(tg){ const j=S.jobs.find(x=>x.id===tg.dataset.toggle); j.paused=!j.paused; save(); return; }
+  if(e.target.closest('[data-new-inst]')) return editEntity('inst');
+  if(e.target.closest('[data-new-app]')) return editEntity('app');
+  const ei=e.target.closest('[data-edit-inst]'); if(ei) return editEntity('inst',ei.dataset.editInst);
+  const ea=e.target.closest('[data-edit-app]'); if(ea) return editEntity('app',ea.dataset.editApp);
+  const cr=e.target.closest('[data-cron]'); if(cr){ e.preventDefault(); $('#cronTry').value=cr.dataset.cron; cronPreview(cr.dataset.cron,$('#cronOut')); return; }
+  if(e.target.closest('[data-copy]')){ navigator.clipboard?.writeText(buildXml()).then(()=>toast('Copied to clipboard'),()=>toast('Copy failed')); return; }
+  if(e.target.closest('[data-download]')){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buildXml()],{type:'application/xml'})); a.download='Schedule.xml'; a.click(); return; }
+});
+$('#scrim').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeDrawer(); });
+document.addEventListener('input',e=>{ if(e.target.id==='search'){ filter=e.target.value; render(); } if(e.target.id==='cronTry') cronPreview(e.target.value,$('#cronOut')); });
+$('#fileIn').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const n=importXml(await f.text()); save(); route='jobs'; render(); toast(`Imported ${n} job(s)`); }catch(err){ toast(err.message); } e.target.value=''; };
+S = load();
+render();
+</script>
+</body>
+</html>

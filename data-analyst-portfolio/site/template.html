@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Analyst Portfolio · SQL, Tableau, Excel, Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf7;--ink:#111;--ink2:#555;--line:#e7e4dc;--card:#fff;--lime:#d4ff3a;--sql:#3a5bff;--tableau:#e8762d;--excel:#1d8f4e;--python:#7b4dff;--hive:#c99700;--postgresql:#336791}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+a{color:inherit}
+.hero{padding:70px 6vw 40px;display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:end;border-bottom:2px solid var(--ink)}
+.hero h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(44px,7vw,104px);line-height:.9;letter-spacing:-.04em;margin:0}
+.hero h1 span{background:var(--lime);padding:0 .12em;border-radius:.08em}
+.hero p{font-size:18px;color:var(--ink2);margin:20px 0 0;max-width:620px}
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.skill{border:2px solid var(--ink);border-radius:14px;padding:14px;background:var(--card)}
+.skill b{font-family:'Bricolage Grotesque';font-size:34px;display:block;line-height:1}
+.skill span{font-size:13px;color:var(--ink2)}
+.bar{position:sticky;top:0;z-index:5;background:rgba(251,250,247,.92);backdrop-filter:blur(8px);padding:14px 6vw;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.bar button{font:inherit;font-weight:600;font-size:14px;border:2px solid var(--ink);background:var(--card);padding:6px 16px;border-radius:999px;cursor:pointer}
+.bar button.on{background:var(--ink);color:#fff}
+.grid{padding:34px 6vw 70px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:20px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+.cover{aspect-ratio:16/10;background:#f1efe8;border-bottom:2px solid var(--ink);overflow:hidden;position:relative}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:top}
+.cover .n{position:absolute;right:10px;bottom:10px;background:var(--ink);color:#fff;font-size:12px;padding:2px 9px;border-radius:999px}
+.cover pre{margin:0;padding:16px 18px;font:12px/1.55 'Fira Code',monospace;color:#d8dde8;background:#14161c;height:100%;overflow:hidden;mask-image:linear-gradient(#000 60%,transparent)}
+.body{padding:18px 20px 20px;display:grid;gap:10px;flex:1;align-content:start}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;color:#fff}
+.card h2{font-family:'Bricolage Grotesque';font-size:22px;line-height:1.15;margin:0;letter-spacing:-.01em}
+.card p{margin:0;color:var(--ink2);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:12.5px;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.modal{position:fixed;inset:0;background:rgba(17,17,17,.6);display:none;z-index:20;padding:3vh 3vw;overflow:auto}
+.modal.on{display:block}
+.sheet{background:var(--bg);border:2px solid var(--ink);border-radius:24px;max-width:1100px;margin:0 auto;padding:28px 32px;position:relative}
+.close{position:absolute;right:18px;top:18px;border:2px solid var(--ink);background:var(--card);border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer}
+.sheet h2{font-family:'Bricolage Grotesque';font-size:38px;line-height:1.05;margin:10px 50px 10px 0;letter-spacing:-.02em}
+.gallery{display:grid;gap:10px;margin:20px 0}
+.gallery .main{border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
+.gallery .main img{width:100%;display:block}
+.thumbs{display:flex;gap:8px;overflow:auto}
+.thumbs img{height:64px;border:2px solid var(--line);border-radius:8px;cursor:pointer}
+.thumbs img.on{border-color:var(--ink)}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.links a{text-decoration:none;font-weight:600;border:2px solid var(--ink);padding:8px 16px;border-radius:999px;background:var(--lime)}
+.links a.alt{background:var(--card)}
+.code{background:#14161c;color:#d8dde8;border-radius:14px;padding:18px 20px;overflow:auto;max-height:60vh;font:13px/1.6 'Fira Code',monospace;margin:0}
+.code .k{color:#7aa2ff}.code .s{color:#c3e88d}.code .c{color:#6b7385;font-style:italic}.code .nu,.cover .nu{color:#f78c6c}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px;font-size:13px;color:var(--ink2)}
+footer{border-top:2px solid var(--ink);padding:26px 6vw;font-size:14px;color:var(--ink2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.sheet{padding:22px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div><h1>Turning raw data into <span>decisions</span>.</h1>
+  <p>Data analyst portfolio: SQL analysis and data cleaning, Tableau dashboards, Excel modelling, Python EDA and big-data queries on Hadoop. Click any project to see the dashboards and read the code.</p></div>
+  <div class="skills" id="skills"></div>
+</header>
+<nav class="bar" id="bar"></nav>
+<main class="grid" id="grid"></main>
+<footer><span>Projects by <a href="https://www.linkedin.com/in/priyankajhatheanalyst/">Priyanka Jha</a>. Site rebuilt with <code>site/build.py</code>.</span><span>SQL · Tableau · Excel · Python · Hive · PostgreSQL</span></footer>
+<div class="modal" id="modal"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script>
+const P = /*__PROJECTS__*/[];
+const COLORS={SQL:'var(--sql)',Tableau:'var(--tableau)',Excel:'var(--excel)',Python:'var(--python)',Hive:'var(--hive)',PostgreSQL:'var(--postgresql)'};
+const TOOLS=['All',...Object.keys(COLORS).filter(t=>P.some(p=>p.tools.includes(t)))];
+let tool='All';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tag=t=>`<span class="tag" style="background:${COLORS[t]||'#333'}">${t}</span>`;
+const KW=/\b(select|from|where|group|by|order|having|join|left|right|inner|outer|on|as|and|or|not|null|is|in|case|when|then|else|end|with|create|table|view|insert|into|values|update|set|delete|alter|drop|distinct|limit|count|sum|avg|max|min|over|partition|row_number|union|all|desc|asc|like|between|exists|load|data|inpath|database|use|if|procedure|begin|declare|returns|function|cast|convert|int|string|varchar|decimal|date|row|format|delimited|fields|terminated|stored|textfile|location)\b/gi;
+function hl(code){
+  return code.split('\n').map(line=>{
+    const m=line.match(/^(.*?)(--.*|#.*)$/); let body=m?m[1]:line, cm=m?m[2]:'';
+    if(/^\s*(\/\*|\*)/.test(line)) return `<span class="c">${esc(line)}</span>`;
+    body=esc(body).replace(/(&#39;[^&]*?&#39;|&quot;[^&]*?&quot;)/g,'<span class="s">$1</span>').replace(KW,m=>`<span class="k">${m}</span>`).replace(/(?<![&#\w])(\d+(\.\d+)?)\b(?!;)/g,'<span class="nu">$1</span>');
+    return body+(cm?`<span class="c">${esc(cm)}</span>`:'');
+  }).join('\n');
+}
+function grid(){
+  document.getElementById('bar').innerHTML=TOOLS.map(t=>`<button class="${t===tool?'on':''}" data-tool="${t}">${t} <small>${t==='All'?P.length:P.filter(p=>p.tools.includes(t)).length}</small></button>`).join('');
+  document.getElementById('grid').innerHTML=P.filter(p=>tool==='All'||p.tools.includes(tool)).map(p=>`
+   <article class="card" data-id="${p.id}" tabindex="0">
+    <div class="cover">${p.images.length?`<img loading="lazy" src="${esc(p.images[0])}" alt="${esc(p.title)}">${p.images.length>1?`<span class="n">${p.images.length} views</span>`:''}`:`<pre>${p.codeText?hl(p.codeText.split('\n').slice(0,16).join('\n')):'# '+esc(p.title)}</pre>`}</div>
+    <div class="body"><div class="tags">${p.tools.map(tag).join('')}</div><h2>${esc(p.title)}</h2><p>${esc(p.summary)}</p><div class="meta">${esc(p.year)}</div></div>
+   </article>`).join('');
+}
+function open(id){
+  const p=P.find(x=>x.id===id); if(!p) return;
+  document.getElementById('sheet').innerHTML=`<button class="close" data-close aria-label="Close">✕</button>
+   <div class="tags">${p.tools.map(tag).join('')}</div><h2>${esc(p.title)}</h2><p style="color:var(--ink2);max-width:760px">${esc(p.summary)}</p>
+   ${p.links.length||p.code?`<div class="links">${p.links.map(([l,u],i)=>`<a class="${i?'alt':''}" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}${p.code?`<a class="alt" href="${esc(p.code)}" target="_blank" rel="noopener">Download script ↓</a>`:''}</div>`:''}
+   ${p.images.length?`<div class="gallery"><div class="main"><img id="big" src="${esc(p.images[0])}" alt="${esc(p.title)}"></div>${p.images.length>1?`<div class="thumbs">${p.images.map((s,i)=>`<img src="${esc(s)}" data-src="${esc(s)}" class="${i?'':'on'}" alt="">`).join('')}</div>`:''}</div>`:''}
+   ${p.codeText?`<div class="codehead"><span><b>${esc(p.code)}</b></span><span>${p.codeLines>160?`showing 160 of ${p.codeLines.toLocaleString()} lines`:p.codeLines+' lines'}</span></div><pre class="code">${hl(p.codeText)}</pre>`:''}`;
+  document.getElementById('modal').classList.add('on'); document.body.style.overflow='hidden';
+}
+function close(){ document.getElementById('modal').classList.remove('on'); document.body.style.overflow=''; }
+document.getElementById('skills').innerHTML=[[P.length,'projects'],[P.filter(p=>p.tools.includes('Tableau')).length,'Tableau dashboards'],[P.filter(p=>p.tools.some(t=>['SQL','PostgreSQL','Hive'].includes(t))).length,'SQL case studies']].map(([n,l])=>`<div class="skill"><b>${n}</b><span>${l}</span></div>`).join('');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tool]'); if(b){ tool=b.dataset.tool; grid(); return; }
+  const th=e.target.closest('.thumbs img'); if(th){ document.getElementById('big').src=th.dataset.src; document.querySelectorAll('.thumbs img').forEach(i=>i.classList.toggle('on',i===th)); return; }
+  if(e.target.closest('[data-close]')||e.target.id==='modal') return close();
+  const c=e.target.closest('.card'); if(c) open(c.dataset.id);
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); if(e.key==='Enter'&&e.target.classList?.contains('card')) open(e.target.dataset.id); });
+grid();
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milking Queue Monitor · CAETEC Cow Vision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f7f4ec;--card:#fffdf7;--ink:#1f2a1f;--ink2:#5e6b5b;--line:#e4dfcf;--green:#2e5e3e;--green2:#4f8a5b;--leaf:#a7c957;--amber:#e9a23b;--red:#c8553d;--r:18px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 'DM Sans',system-ui,sans-serif}
+header{background:var(--green);color:#f1efe2;padding:22px 34px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:30px;margin:0}
+header small{display:block;color:#bcd3b7;font-size:13px}
+.badge{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:13px}
+.badge span{background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px}
+.badge label{cursor:pointer;background:#f1efe2;color:var(--green);padding:6px 14px;border-radius:999px;font-weight:700}
+main{max-width:1380px;margin:0 auto;padding:24px 34px 60px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h3{margin:0;font-size:15px}
+.card .sub{color:var(--ink2);font-size:13px;margin:2px 0 14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:18px}
+.now{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.ring{width:150px;height:150px}
+.now .big{font-family:'DM Serif Display';font-size:64px;line-height:1}
+.status{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;font-weight:700;font-size:13px}
+.cam{position:relative;border-radius:14px;overflow:hidden;background:#dfe7d6;aspect-ratio:16/9;display:grid;place-items:center;color:var(--ink2);font-size:13px}
+.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cam .ts{position:absolute;left:10px;bottom:10px;background:rgba(31,42,31,.75);color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#f2efe4;border-radius:14px;padding:14px}
+.stat b{font-family:'DM Serif Display';font-size:30px;font-weight:400;display:block;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--ink2)}
+.g2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+svg text{font:11px 'DM Sans';fill:var(--ink2)}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink2)}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:500}
+.ctl{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+.ctl input[type=range]{accent-color:var(--green)}
+.ctl select{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.note{font-size:12.5px;color:var(--ink2);background:#f2efe4;border-radius:12px;padding:10px 14px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;padding:5px 9px;border-radius:7px;font-size:12px;opacity:0;z-index:9}
+.drop{outline:3px dashed var(--green2);outline-offset:-12px}
+@media(max-width:1000px){.hero,.g2{grid-template-columns:1fr}main,header{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<header>
+  <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#f1efe2"/><path d="M14 20c0-5 4-8 10-8s10 3 10 8v6c0 6-4 10-10 10s-10-4-10-10z" fill="#2e5e3e"/><circle cx="19.5" cy="23" r="2" fill="#f1efe2"/><circle cx="28.5" cy="23" r="2" fill="#f1efe2"/><ellipse cx="24" cy="31" rx="6" ry="3.5" fill="#a7c957"/><path d="M12 15l-4-3M36 15l4-3" stroke="#2e5e3e" stroke-width="3" stroke-linecap="round"/></svg>
+  <div><h1>Milking Queue Monitor</h1><small>YOLO cow counting · snapshot every 5 minutes</small></div>
+  <div class="badge"><span id="src">Loading…</span><label>Open log CSV<input type="file" id="file" accept=".csv" hidden></label></div>
+</header>
+<main id="app"></main>
+<div class="tip" id="tip"></div>
+<script>
+const $=s=>document.querySelector(s);
+const tip=$('#tip'); document.addEventListener('mousemove',e=>{tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px';});
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-t]'); if(t){tip.textContent=t.dataset.t;tip.style.opacity=1;} else tip.style.opacity=0;});
+const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const pad=n=>String(n).padStart(2,'0');
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const dayKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+let ROWS=[], CAP=40, BUSY=10, DAY=null, LIVE=false;
+try{ CAP=+localStorage.getItem('cq.cap')||40; BUSY=+localStorage.getItem('cq.busy')||10; }catch(e){}
+
+function parse(text){
+  const lines=text.trim().split(/\r?\n/); const head=lines.shift().split(',').map(s=>s.trim().toLowerCase());
+  const ti=head.indexOf('timestamp'), ci=head.indexOf('cows'), fi=head.indexOf('mean_confidence');
+  if(ti<0||ci<0) throw Error('CSV needs "timestamp" and "cows" columns');
+  return lines.map(l=>l.split(',')).map(c=>({t:new Date(c[ti]),n:+c[ci],c:fi>=0?+c[fi]:null})).filter(r=>!isNaN(r.t)&&!isNaN(r.n)).sort((a,b)=>a.t-b.t);
+}
+async function load(){
+  for(const [url,live] of [['data/occupancy.csv',true],['sample/occupancy.csv',false]]){
+    try{ const r=await fetch(url,{cache:'no-store'}); if(r.ok){ ROWS=parse(await r.text()); LIVE=live; $('#src').textContent=live?'Live log':'Sample data (synthetic)'; return; } }catch(e){}
+  }
+  $('#src').textContent='No log found';
+}
+function status(n){ return n>=BUSY*2.5?['Congested','#fbe3dc','var(--red)']:n>=BUSY?['Busy','#fcefd6','#a4660d']:n>0?['Light','#e6f0db','var(--green)']:['Empty','#ecebe4','var(--ink2)']; }
+function sessions(rows){
+  const out=[]; let cur=null;
+  rows.forEach((r,i)=>{ if(r.n>=BUSY){ if(!cur) cur={start:r.t,peak:r.n,peakAt:r.t,sum:0,k:0}; cur.end=r.t; if(r.n>cur.peak){cur.peak=r.n;cur.peakAt=r.t;} cur.sum+=r.n; cur.k++; }
+    else if(cur && (i+1>=rows.length || rows[i+1].n<BUSY)){ out.push(cur); cur=null; } });
+  if(cur) out.push(cur); return out.filter(s=>s.k>=2);
+}
+function render(){
+  if(!ROWS.length){ $('#app').innerHTML='<div class="card" style="text-align:center;padding:60px">No occupancy data yet. Start the detector (deployment/script.py) or open a CSV with <b>timestamp</b> and <b>cows</b> columns.</div>'; return; }
+  const last=ROWS[ROWS.length-1], days=[...new Set(ROWS.map(r=>dayKey(r.t)))]; if(!DAY||!days.includes(DAY)) DAY=days[days.length-1];
+  const today=ROWS.filter(r=>dayKey(r.t)===DAY);
+  const slot=r=>r.t.getHours()*12+Math.floor(r.t.getMinutes()/5);
+  const typ=Array.from({length:288},()=>[0,0]); ROWS.filter(r=>dayKey(r.t)!==DAY).forEach(r=>{const s=slot(r); typ[s][0]+=r.n; typ[s][1]++;});
+  const [st,bg,fg]=status(last.n); const occ=Math.min(1,last.n/CAP);
+  const peakToday=today.reduce((a,r)=>r.n>a.n?r:a,{n:0,t:null});
+  const sess=sessions(ROWS), sessToday=sessions(today);
+  const avgDur=sess.length?sess.reduce((a,s)=>a+(s.end-s.start)/60000+5,0)/sess.length:0;
+  const lowConf=ROWS.filter(r=>r.c!=null&&r.c<0.5).length/ROWS.length;
+  const C=2*Math.PI*62;
+  $('#app').innerHTML=`
+  <div class="hero">
+    <div class="card"><h3>Right now</h3><div class="sub">Last snapshot ${last.t.toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})}${Date.now()-last.t>15*60e3&&LIVE?' · <b style="color:var(--red)">stale: camera offline?</b>':''}</div>
+      <div class="now"><svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="#ece7d8" stroke-width="14"/>${occ>0?`<circle cx="75" cy="75" r="62" fill="none" stroke="${fg}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*occ} ${C}" transform="rotate(-90 75 75)"/>`:''}<text x="75" y="72" text-anchor="middle" style="font:700 24px 'DM Sans';fill:var(--ink)">${Math.round(occ*100)}%</text><text x="75" y="92" text-anchor="middle">of ${CAP} capacity</text></svg>
+      <div><div class="big">${last.n}</div><div style="color:var(--ink2)">cows in queue</div><span class="status" style="background:${bg};color:${fg}">${st}</span></div></div></div>
+    <div class="card"><h3>Camera</h3><div class="sub">Latest annotated frame</div><div class="cam"><img id="camimg" alt="Latest detection frame" src="${LIVE?'data/latest.jpg?'+Date.now():'sample/example.jpg'}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'No image yet'}))"><span class="ts">${LIVE?hm(last.t):'example image'}</span></div></div>
+    <div class="card"><h3>At a glance</h3><div class="sub">${days.length} days of history · ${ROWS.length.toLocaleString()} snapshots</div><div class="stats">
+      <div class="stat"><b>${peakToday.n}</b><span>peak today${peakToday.t?' at '+hm(peakToday.t):''}</span></div>
+      <div class="stat"><b>${sessToday.length}</b><span>busy sessions today</span></div>
+      <div class="stat"><b>${Math.round(avgDur)} min</b><span>typical busy session</span></div>
+      <div class="stat"><b style="color:${lowConf>.25?'var(--amber)':'inherit'}">${(lowConf*100).toFixed(0)}%</b><span>low-confidence snapshots</span></div></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3>Queue through the day</h3><div class="sub">Cows counted per snapshot vs. typical for that time of day</div></div>
+      <div class="ctl"><select id="day">${days.map(d=>`<option ${d===DAY?'selected':''}>${d}</option>`).join('')}</select></div></div>
+      <div id="dayChart"></div><div class="legend"><span><i style="background:var(--green)"></i>${DAY}</span><span><i style="background:var(--amber)"></i>Typical (average of other days)</span><span><i style="background:var(--red);height:1px"></i>Busy threshold</span></div></div>
+    <div class="card"><h3>When is the queue busy?</h3><div class="sub">Average cows by weekday and hour</div><div id="heat"></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Busy sessions</h3><div class="sub">Continuous periods at or above ${BUSY} cows (most recent first)</div>
+      <table><tr><th>Day</th><th>Start</th><th>End</th><th>Duration</th><th>Peak</th><th>Avg</th></tr>${sess.slice(-10).reverse().map(s=>`<tr><td>${DOW[(s.start.getDay()+6)%7]} ${dayKey(s.start).slice(5)}</td><td>${hm(s.start)}</td><td>${hm(s.end)}</td><td>${Math.round((s.end-s.start)/60000)+5} min</td><td><b>${s.peak}</b> <span style="color:var(--ink2)">at ${hm(s.peakAt)}</span></td><td>${(s.sum/s.k).toFixed(1)}</td></tr>`).join('')||'<tr><td colspan="6">None yet</td></tr>'}</table></div>
+    <div class="card"><h3>Settings</h3><div class="sub">Saved in this browser</div>
+      <div class="ctl" style="display:grid;gap:14px">
+        <label>Queue capacity: <b id="capv">${CAP}</b> cows<br><input type="range" id="cap" min="10" max="120" value="${CAP}" style="width:100%"></label>
+        <label>Busy threshold: <b id="busyv">${BUSY}</b> cows<br><input type="range" id="busy" min="2" max="60" value="${BUSY}" style="width:100%"></label></div>
+      <p class="note" style="margin-top:16px">Night snapshots usually have lower detection confidence (see <i>docs/</i>: model limitations at night). Treat counts between 19:00 and 06:00 as approximate.</p></div>
+  </div>`;
+  drawDay(today,typ); drawHeat();
+}
+function drawDay(today,typ){
+  const W=860,H=280,pl=34,pr=10,pt=10,pb=26,iw=W-pl-pr,ih=H-pt-pb;
+  const maxY=Math.max(BUSY*1.5,...today.map(r=>r.n),...typ.map(t=>t[1]?t[0]/t[1]:0))*1.1;
+  const x=m=>pl+m/1440*iw, y=v=>pt+ih-v/maxY*ih;
+  const mins=r=>r.t.getHours()*60+r.t.getMinutes();
+  const tl=typ.map((t,i)=>t[1]?`${x(i*5).toFixed(1)},${y(t[0]/t[1]).toFixed(1)}`:null).filter(Boolean);
+  const area=today.length?`M${x(mins(today[0]))},${y(0)} `+today.map(r=>`L${x(mins(r)).toFixed(1)},${y(r.n).toFixed(1)}`).join(' ')+` L${x(mins(today[today.length-1]))},${y(0)}Z`:'';
+  const line=today.map((r,i)=>`${i?'L':'M'}${x(mins(r)).toFixed(1)},${y(r.n).toFixed(1)}`).join('');
+  const yt=[0,Math.round(maxY/3),Math.round(maxY*2/3)];
+  $('#dayChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">
+   ${yt.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#ece7d8"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')}
+   ${[0,3,6,9,12,15,18,21,24].map(h=>`<text x="${x(h*60)}" y="${H-6}" text-anchor="middle">${pad(h%24)}:00</text>`).join('')}
+   <line x1="${pl}" x2="${W-pr}" y1="${y(BUSY)}" y2="${y(BUSY)}" stroke="var(--red)" stroke-dasharray="4 4"/>
+   <path d="${area}" fill="rgba(79,138,91,.14)"/>
+   <polyline points="${tl.join(' ')}" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="1 0"/>
+   <path d="${line}" fill="none" stroke="var(--green)" stroke-width="2.2"/>
+   ${today.map(r=>`<rect x="${x(mins(r))-1.5}" y="${pt}" width="3" height="${ih}" fill="transparent" data-t="${hm(r.t)}: ${r.n} cows${r.c!=null?' · conf '+r.c.toFixed(2):''}"/>`).join('')}</svg>`;
+}
+function drawHeat(){
+  const g=Array.from({length:7},()=>Array.from({length:24},()=>[0,0]));
+  ROWS.forEach(r=>{const d=(r.t.getDay()+6)%7, h=r.t.getHours(); g[d][h][0]+=r.n; g[d][h][1]++;});
+  const max=Math.max(1,...g.flat().map(c=>c[1]?c[0]/c[1]:0));
+  const cw=19,ch=24,pl=34,W=pl+24*cw+4,H=7*ch+26;
+  const col=v=>{const t=v/max; return t<0.02?'#efebdf':`rgba(46,94,62,${0.15+t*0.85})`;};
+  $('#heat').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${g.map((row,d)=>`<text x="${pl-6}" y="${d*ch+16}" text-anchor="end">${DOW[d]}</text>`+row.map((c,h)=>{const v=c[1]?c[0]/c[1]:0; return `<rect x="${pl+h*cw}" y="${d*ch+2}" width="${cw-2}" height="${ch-3}" rx="4" fill="${col(v)}" data-t="${DOW[d]} ${pad(h)}:00 · avg ${v.toFixed(1)} cows"/>`;}).join('')).join('')}
+  ${[0,6,12,18,23].map(h=>`<text x="${pl+h*cw+cw/2}" y="${H-4}" text-anchor="middle">${pad(h)}</text>`).join('')}</svg>`;
+}
+document.addEventListener('change',e=>{ if(e.target.id==='day'){ DAY=e.target.value; render(); } });
+document.addEventListener('input',e=>{
+  if(e.target.id==='cap'||e.target.id==='busy'){ if(e.target.id==='cap') CAP=+e.target.value; else BUSY=+e.target.value;
+    try{ localStorage.setItem('cq.cap',CAP); localStorage.setItem('cq.busy',BUSY); }catch(err){}
+    const keep=e.target.id; render(); const el=document.getElementById(keep); el && el.focus(); }
+});
+async function useFile(f){ try{ ROWS=parse(await f.text()); LIVE=false; DAY=null; $('#src').textContent=f.name; render(); }catch(err){ alert(err.message); } }
+$('#file').onchange=e=>e.target.files[0]&&useFile(e.target.files[0]);
+document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop');});
+document.addEventListener('dragleave',()=>document.body.classList.remove('drop'));
+document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');const f=e.dataTransfer.files[0]; if(f) useFile(f);});
+(async()=>{ await load(); render(); setInterval(async()=>{ if(LIVE){ await load(); render(); } },60000); })();
+</script>
+</body>
+</html>

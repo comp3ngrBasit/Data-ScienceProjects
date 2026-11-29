@@ -1,0 +1,31 @@
+services:
+  cow-detector:
+    image: sen00/auto-deploy-cow-project:latest
+    container_name: cow-detector
+    devices:
+      - /dev/video0:/dev/video0
+    env_file:
+      - .env
+    environment:
+      - LOG_DIR=/app/logs
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  queue-monitor:
+    image: python:3.12-slim
+    container_name: queue-monitor
+    working_dir: /dashboard
+    command: python server.py --port 8080 --logs /logs
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../dashboard:/dashboard:ro
+      - ./logs:/logs:ro
+    restart: unless-stopped
+

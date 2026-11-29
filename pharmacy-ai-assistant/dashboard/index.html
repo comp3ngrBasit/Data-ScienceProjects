@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacy AI Assistant · Duty Mode Control Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f5;--card:#fff;--ink:#0f2a22;--ink2:#56706a;--line:#dfe9e5;--green:#0a8f5a;--green-d:#06663f;--mint:#e2f5ec;--amber:#f0a92e;--amber-s:#fff4dc;--red:#d64545;--red-s:#fdeaea;--night:#13233f;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:14px;padding:16px 28px;background:var(--card);border-bottom:1px solid var(--line)}
+.cross{width:36px;height:36px;border-radius:10px;background:var(--green);display:grid;place-items:center}
+.top b{font-size:16px}.top small{display:block;color:var(--ink2);font-size:12px}
+.top .proto{margin-left:auto;font-size:12px;background:var(--amber-s);color:#8a5a00;padding:5px 12px;border-radius:999px;font-weight:600}
+main{max-width:1320px;margin:0 auto;padding:24px 28px 60px;display:grid;gap:18px}
+.duty{border-radius:22px;padding:26px 30px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;color:#fff;transition:background .3s}
+.duty.off{background:linear-gradient(120deg,#2a4b43,#3e6b5f)}
+.duty.on{background:linear-gradient(120deg,var(--night),#20407a)}
+.duty h1{margin:0;font-size:28px;letter-spacing:-.02em}
+.duty p{margin:6px 0 0;opacity:.85;max-width:720px}
+.duty .greet{margin-top:14px;background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;font-size:14px;max-width:760px}
+.switch{width:130px;height:64px;border-radius:999px;background:rgba(255,255,255,.18);border:0;position:relative;cursor:pointer;flex:none}
+.switch i{position:absolute;top:6px;left:6px;width:52px;height:52px;border-radius:50%;background:#fff;transition:left .25s;box-shadow:0 4px 12px rgba(0,0,0,.25);display:grid;place-items:center;font-style:normal;font-size:22px}
+.duty.on .switch{background:var(--amber)}
+.duty.on .switch i{left:72px}
+.switch-l{text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;margin-top:6px;opacity:.9}
+.g3{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:18px}
+.g2{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h3{margin:0;font-size:15px}
+.card .sub{color:var(--ink2);font-size:13px;margin:2px 0 14px}
+.ch{display:grid;gap:8px}
+.ch .r{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.ch .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:var(--mint)}
+.ch small{display:block;color:var(--ink2);font-size:12px}
+.tg{width:42px;height:24px;border-radius:999px;border:0;background:#cbd8d3;position:relative;cursor:pointer}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.tg.on{background:var(--green)}.tg.on::after{left:21px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--bg);border-radius:12px;padding:12px 14px}
+.kpi b{font-size:26px;display:block;letter-spacing:-.02em}
+.kpi span{font-size:12px;color:var(--ink2)}
+.chat{display:flex;flex-direction:column;height:430px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#fafcfb}
+.m{max-width:82%;padding:9px 13px;border-radius:14px;font-size:14px}
+.m.u{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.esc{background:var(--red-s);border-color:#f3c4c4}
+.m .meta{display:block;font-size:11px;opacity:.7;margin-top:4px}
+.compose{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}
+.compose input{flex:1;border:1px solid var(--line);border-radius:999px;padding:9px 14px}
+.compose select{border:1px solid var(--line);border-radius:999px;padding:0 10px;background:#fff}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:600;cursor:pointer}
+.btn.p{background:var(--green);color:#fff;border-color:var(--green)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips button{border:1px dashed #b9cbc4;background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer}
+label.f{display:grid;gap:4px;font-size:12.5px;color:var(--ink2);font-weight:600}
+label.f input,label.f textarea{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:400;color:var(--ink)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields .full{grid-column:1/-1}
+.kw{display:flex;gap:6px;flex-wrap:wrap}
+.kw span{background:var(--red-s);color:var(--red);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.kw span button{border:0;background:none;color:inherit;cursor:pointer;padding:0 0 0 4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:600}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--mint);color:var(--green-d)}.pill.esc{background:var(--red-s);color:var(--red)}
+pre{background:#0f2a22;color:#cfe9de;border-radius:12px;padding:14px;font-size:12px;white-space:pre-wrap;max-height:260px;overflow:auto;margin:0}
+.guard{font-size:12.5px;background:var(--amber-s);color:#7a5200;border-radius:10px;padding:10px 12px;margin-top:12px}
+@media(max-width:1050px){.g3,.g2{grid-template-columns:1fr}.duty{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top"><div class="cross"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M7 1h6v6h6v6h-6v6H7v-6H1V7h6z" fill="#fff"/></svg></div>
+  <div><b id="pname">Your Pharmacy</b><small>Omnichannel AI assistant · control panel</small></div><span class="proto">Prototype · simulated responses</span></div>
+<main id="app"></main>
+<script>
+const DEF={name:'Your Pharmacy',address:'12 Rue de l'Exemple, 69000 Lyon',hours:'Mon–Sat 08:30–19:30',phone:'+33 4 00 00 00 00',parking:'Free customer parking behind the pharmacy (12 spaces)',
+  services:'Vaccinations, teleconsultation booth, rapid tests, blood-pressure checks, dermocosmetics advice, home delivery for regular patients',
+  duty:false, channels:{phone:true,whatsapp:true,instagram:true,facebook:false,web:false},
+  escalate:['dose','dosage','overdose','pregnant','chest pain','allergy','side effect','interaction','prescription','symptom','posologie','enceinte','douleur','allergie','effet secondaire','ordonnance','doz','hamile','ağrı','alerji','reçete'],
+  log:[]};
+let S; try{ S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('rx.cfg')||'{}')); }catch(e){ S=structuredClone(DEF); }
+const save=()=>{ try{ localStorage.setItem('rx.cfg',JSON.stringify(S)); }catch(e){} };
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CH={phone:['📞','Phone voicebot','SIP trunk · Vapi / Retell'],whatsapp:['💬','WhatsApp','Twilio WhatsApp Business API'],instagram:['📸','Instagram DMs','Meta Graph API'],facebook:['👍','Facebook Messenger','Meta Graph API'],web:['🌐','Website chat','Embeddable widget']};
+
+/* greeting & system prompt (FR / EN / TR) */
+function greeting(lang){
+  const n=S.name;
+  const g={fr:S.duty?`Bonjour, vous êtes bien à ${n}. Nous sommes actuellement la pharmacie de garde et nous sommes ouverts. Comment puis-je vous aider ?`:`Bonjour, vous êtes bien à ${n}. Comment puis-je vous aider ?`,
+    en:S.duty?`Hello, you've reached ${n}. We are the on-duty pharmacy right now and we are open. How can I help you?`:`Hello, you've reached ${n}. How can I help you?`,
+    tr:S.duty?`Merhaba, ${n} eczanesine ulaştınız. Şu anda nöbetçi eczaneyiz ve açığız. Size nasıl yardımcı olabilirim?`:`Merhaba, ${n} eczanesine ulaştınız. Size nasıl yardımcı olabilirim?`};
+  return g[lang];
+}
+function systemPrompt(){
+  return `You are the reception assistant of ${S.name}, a pharmacy in France.
+Reply in the caller's language (French, English or Turkish).
+Opening greeting: "${greeting('fr')}"
+${S.duty?'DUTY MODE IS ON: the pharmacy is the on-duty pharmacy (pharmacie de garde) and is open now.':'Duty mode is off: normal opening hours apply.'}
+
+Facts you may share:
+- Address: ${S.address}
+- Opening hours: ${S.hours}
+- Phone: ${S.phone}
+- Parking: ${S.parking}
+- Services: ${S.services}
+
+Safety rules (never override):
+- Never diagnose, prescribe, recommend a dose or give clinical advice.
+- If the request mentions any of: ${S.escalate.join(', ')} — or is any medical question — say
+  "Let me transfer you to a pharmacist for your safety" and transfer to the counter.
+- Do not ask for or keep personal health information; transcripts are anonymised after the session.`;
+}
+
+/* rule-based simulator (stands in for the LLM in this prototype) */
+function detectLang(t){ const s=t.toLowerCase(); if(/[ğışçöü]|merhaba|nöbet|eczane|saat|nerede|açık/.test(s)) return 'tr'; if(/[éèàùç]|bonjour|ouvert|horaire|où|garde|pharmacie|parking|merci|est-ce/.test(s)) return 'fr'; return 'en'; }
+function reply(text){
+  const t=text.toLowerCase(), lang=detectLang(text);
+  const hit=S.escalate.find(k=>t.includes(k.toLowerCase()));
+  const L=(fr,en,tr)=>({fr,en,tr})[lang];
+  if(hit) return {lang,esc:true,why:hit,text:L(`Pour votre sécurité, je vous transfère à un pharmacien.`,`Let me transfer you to a pharmacist for your safety.`,`Güvenliğiniz için sizi bir eczacıya aktarıyorum.`)};
+  if(/garde|duty|on.?call|nöbet|open now|ouvert|açık mı|open/.test(t)) return {lang,text:S.duty?L(`Oui, nous sommes la pharmacie de garde et nous sommes ouverts en ce moment.`,`Yes, we are the on-duty pharmacy and we are open right now.`,`Evet, nöbetçi eczaneyiz ve şu anda açığız.`):L(`Nos horaires : ${S.hours}. En dehors, appelez le 3237 pour la pharmacie de garde.`,`Our hours are ${S.hours}. Outside these hours, call 3237 to find the on-duty pharmacy.`,`Çalışma saatlerimiz: ${S.hours}. Bu saatler dışında nöbetçi eczane için 3237'yi arayın.`)};
+  if(/hour|horaire|heure|saat|close|ferm|kapan/.test(t)) return {lang,text:L(`Nous sommes ouverts ${S.hours}.`,`We're open ${S.hours}.`,`Açık olduğumuz saatler: ${S.hours}.`)};
+  if(/park|otopark/.test(t)) return {lang,text:S.parking};
+  if(/where|address|adresse|où|nerede|adres|located/.test(t)) return {lang,text:L(`Nous sommes au ${S.address}.`,`We're at ${S.address}.`,`Adresimiz: ${S.address}.`)};
+  if(/vaccin|aşı|test|teleconsult|téléconsult|service|hizmet|blood|tension|deliver|livraison/.test(t)) return {lang,text:L(`Nos services : ${S.services}.`,`Our services: ${S.services}.`,`Hizmetlerimiz: ${S.services}.`)};
+  if(/stock|in stock|disponible|available|var mı|have you got|do you have/.test(t)) return {lang,text:L(`Je peux vérifier la disponibilité. Quel produit cherchez-vous ? (connexion au logiciel de la pharmacie en phase 4)`,`I can check availability. Which product are you looking for? (live stock lookup arrives with the POS integration in phase 4)`,`Stok durumunu kontrol edebilirim. Hangi ürünü arıyorsunuz?`)};
+  return {lang,text:L(`Je peux vous renseigner sur nos horaires, notre adresse, le parking, nos services ou la pharmacie de garde.`,`I can help with opening hours, our address, parking, services or the on-duty pharmacy.`,`Çalışma saatleri, adres, otopark, hizmetler veya nöbetçi eczane hakkında yardımcı olabilirim.`)};
+}
+
+let chat=[], channel='phone';
+function render(){
+  document.getElementById('pname').textContent=S.name;
+  const log=S.log, escN=log.filter(x=>x.esc).length;
+  document.getElementById('app').innerHTML=`
+  <section class="duty ${S.duty?'on':'off'}"><div><h1>${S.duty?'Duty Mode is ON':'Duty Mode is off'}</h1>
+    <p>${S.duty?'The assistant tells every caller that you are tonight\'s pharmacie de garde and that you are open. Routine questions are answered; medical questions go straight to the counter.':'Normal opening hours apply. Switch on when you are the pharmacie de garde: every channel updates instantly.'}</p>
+    <div class="greet">🗣️ <b>FR</b> “${esc(greeting('fr'))}”</div></div>
+    <div><button class="switch" id="dutyBtn" aria-pressed="${S.duty}" aria-label="Toggle duty mode"><i>${S.duty?'🌙':'☀️'}</i></button><div class="switch-l">${S.duty?'ON DUTY':'NORMAL HOURS'}</div></div></section>
+  <div class="g3">
+    <div class="card"><h3>Channels</h3><div class="sub">One shared “AI brain”, routed to every touchpoint</div><div class="ch">${Object.entries(CH).map(([k,[ic,n,d]])=>`<div class="r"><span class="ic">${ic}</span><div><b>${n}</b><small>${d}</small></div><button class="tg ${S.channels[k]?'on':''}" data-ch="${k}" aria-label="Toggle ${n}"></button></div>`).join('')}</div></div>
+    <div class="card"><h3>Today</h3><div class="sub">From the simulator log below</div><div class="kpis">
+      <div class="kpi"><b>${log.length}</b><span>conversations</span></div><div class="kpi"><b>${log.length?Math.round((log.length-escN)/log.length*100):0}%</b><span>answered by AI</span></div>
+      <div class="kpi"><b style="color:var(--red)">${escN}</b><span>sent to a pharmacist</span></div><div class="kpi"><b>${['fr','en','tr'].map(l=>log.filter(x=>x.lang===l).length).join(' · ')}</b><span>FR · EN · TR</span></div></div>
+      <div class="guard">🛡️ Guardrails: never diagnoses, prescribes or gives doses. Any medical question is escalated. PII is purged after each session; EU / HDS-certified hosting.</div></div>
+    <div class="card"><h3>Greetings</h3><div class="sub">What callers hear first</div>${['fr','en','tr'].map(l=>`<p style="margin:0 0 10px"><b>${l.toUpperCase()}</b> <span style="color:var(--ink2)">${esc(greeting(l))}</span></p>`).join('')}</div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Try the assistant</h3><div class="sub">Simulated with simple rules. In production this is the LLM with the system prompt on the right.</div>
+      <div class="chat"><div class="msgs" id="msgs">${chat.map(m=>`<div class="m ${m.who}${m.esc?' esc':''}">${esc(m.text)}${m.meta?`<span class="meta">${esc(m.meta)}</span>`:''}</div>`).join('')||`<div class="m a">${esc(greeting('fr'))}<span class="meta">assistant · fr</span></div>`}</div>
+      <form class="compose" id="compose"><select id="chan">${Object.entries(CH).filter(([k])=>S.channels[k]).map(([k,[ic,n]])=>`<option value="${k}" ${k===channel?'selected':''}>${ic} ${n}</option>`).join('')}</select><input id="msg" placeholder="Ask like a patient would…" autocomplete="off"><button class="btn p">Send</button></form></div>
+      <div class="chips">${['Êtes-vous de garde ce soir ?','What time do you close?','Where can I park?','Bu akşam nöbetçi misiniz?','Can I take ibuprofen while pregnant?','Faites-vous les vaccins ?','Do you have sunscreen in stock?'].map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>
+    <div class="card"><h3>Knowledge base</h3><div class="sub">What the assistant is allowed to say</div>
+      <div class="fields">
+        <label class="f full">Pharmacy name<input data-k="name" value="${esc(S.name)}"></label>
+        <label class="f full">Address<input data-k="address" value="${esc(S.address)}"></label>
+        <label class="f">Opening hours<input data-k="hours" value="${esc(S.hours)}"></label>
+        <label class="f">Counter phone<input data-k="phone" value="${esc(S.phone)}"></label>
+        <label class="f full">Parking<input data-k="parking" value="${esc(S.parking)}"></label>
+        <label class="f full">Services<textarea data-k="services" rows="2">${esc(S.services)}</textarea></label>
+      </div>
+      <h3 style="margin-top:16px">Escalation keywords</h3><div class="sub">Any match transfers to a pharmacist</div>
+      <div class="kw">${S.escalate.map((k,i)=>`<span>${esc(k)}<button data-rm="${i}" aria-label="remove">×</button></span>`).join('')}</div>
+      <form id="kwf" style="display:flex;gap:8px;margin-top:10px"><input id="kwi" placeholder="add keyword…" style="flex:1;border:1px solid var(--line);border-radius:999px;padding:7px 12px"><button class="btn">Add</button></form></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Conversation log</h3><div class="sub">Anonymised: only the topic and outcome are kept</div>
+      <table><tr><th>Time</th><th>Channel</th><th>Lang</th><th>Topic</th><th>Outcome</th></tr>${log.slice().reverse().slice(0,10).map(x=>`<tr><td>${x.time}</td><td>${CH[x.ch]?.[0]||''} ${esc(CH[x.ch]?.[1]||x.ch)}</td><td>${x.lang.toUpperCase()}</td><td>${esc(x.topic)}</td><td>${x.esc?`<span class="pill esc">Pharmacist · “${esc(x.why)}”</span>`:'<span class="pill ok">Answered</span>'}</td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--ink2)">No conversations yet: try the assistant above.</td></tr>'}</table>
+      ${log.length?'<button class="btn" id="clr" style="margin-top:10px">Clear log</button>':''}</div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><h3>Generated system prompt</h3><div class="sub">Pushed to the voice and text agents when you save</div></div><button class="btn" id="exp">Export config</button></div><pre>${esc(systemPrompt())}</pre></div>
+  </div>`;
+  const m=document.getElementById('msgs'); m.scrollTop=m.scrollHeight;
+}
+function topic(t){ const s=t.toLowerCase(); return /park/.test(s)?'Parking':/garde|duty|nöbet|open|ouvert|açık/.test(s)?'Duty / open now':/hour|horaire|heure|saat|close|ferm/.test(s)?'Opening hours':/where|adresse|où|nerede/.test(s)?'Location':/vaccin|aşı|test|service/.test(s)?'Services':/stock|disponible|available/.test(s)?'Product availability':'Other'; }
+function send(text){
+  if(!text.trim()) return;
+  const r=reply(text), ch=document.getElementById('chan')?.value||channel; channel=ch;
+  chat.push({who:'u',text,meta:`patient · ${CH[ch]?.[1]||ch}`});
+  chat.push({who:'a',text:r.text,esc:r.esc,meta:r.esc?`assistant · ${r.lang} · escalated (matched “${r.why}”) → transferring to counter`:`assistant · ${r.lang}`});
+  S.log.push({time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),ch,lang:r.lang,topic:r.esc?'Medical question':topic(text),esc:!!r.esc,why:r.why||''});
+  save(); render(); document.getElementById('msg').focus();
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#dutyBtn')){ S.duty=!S.duty; save(); chat=[]; render(); return; }
+  const c=e.target.closest('[data-ch]'); if(c){ const k=c.dataset.ch; if(Object.values(S.channels).filter(Boolean).length===1&&S.channels[k]) return; S.channels[k]=!S.channels[k]; if(!S.channels[channel]) channel=Object.keys(S.channels).find(x=>S.channels[x]); save(); render(); return; }
+  const q=e.target.closest('[data-q]'); if(q) return send(q.dataset.q);
+  const rm=e.target.closest('[data-rm]'); if(rm){ S.escalate.splice(+rm.dataset.rm,1); save(); render(); return; }
+  if(e.target.id==='clr'){ S.log=[]; chat=[]; save(); render(); return; }
+  if(e.target.id==='exp'){ const {log,...cfg}=S; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({...cfg,systemPrompt:systemPrompt()},null,2)],{type:'application/json'})); a.download='assistant-config.json'; a.click(); }
+});
+document.addEventListener('submit',e=>{ e.preventDefault();
+  if(e.target.id==='compose') send(document.getElementById('msg').value);
+  if(e.target.id==='kwf'){ const v=document.getElementById('kwi').value.trim().toLowerCase(); if(v&&!S.escalate.includes(v)){ S.escalate.push(v); save(); render(); } }
+});
+document.addEventListener('change',e=>{ const k=e.target.dataset.k; if(k){ S[k]=e.target.value.trim()||DEF[k]; save(); render(); } });
+render();
+</script>
+</body>
+</html>

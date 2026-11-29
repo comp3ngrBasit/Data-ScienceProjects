@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Jupyter notebooks
+.ipynb_checkpoints
+.ipynb_checkpoints/*
+
+# Virtual environments
+venv/
+env/
+
+# Data
+data/*
+
+# Models
+models/*
+models/*/*
+/*/models/*
+
+# Outputs
+notebooks/yolo/outputs_inference/*
+notebooks/yolo/runs/detect/train/weights/*
+
+# Logs
+logs/*
+.log
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Tensorflow models
+*.pb
+*.pbtxt
+*.keras
+
+# Pytorch models
+*.pt
+
+# CSV files
+*.csv
+.venv

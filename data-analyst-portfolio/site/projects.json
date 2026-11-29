@@ -1,0 +1,325 @@
+[
+ {
+  "id": "instagram",
+  "title": "Instagram Clone: User Engagement Analysis",
+  "tools": [
+   "SQL",
+   "Tableau"
+  ],
+  "year": "MySQL",
+  "summary": "Built a relational Instagram-style database, then answered 18 questions: registration patterns, users who never posted, most-liked photos, most active users, popular hashtags by usage and likes, likely bots (users who liked every photo) and average time on the platform.",
+  "images": [
+   "visuals/InstagramCloneDashboard.png"
+  ],
+  "links": [
+   [
+    "Tableau dashboard",
+    "https://public.tableau.com/views/InstagramCloneDataAnalysisDashboard/InstagramCloneDataAnalysisDashboard"
+   ],
+   [
+    "Schema & data script",
+    "sql/instagram_clone_schema_and_data.sql"
+   ]
+  ],
+  "code": "sql/instagram_clone_eda.sql",
+  "lang": "sql"
+ },
+ {
+  "id": "covid",
+  "title": "COVID-19: Global Data Exploration",
+  "tools": [
+   "SQL"
+  ],
+  "year": "MySQL",
+  "summary": "Case fatality rate, share of population infected, highest death counts by country and continent, global totals and rolling vaccination coverage, using joins, CTEs, temp tables, window functions and views.",
+  "images": [],
+  "links": [],
+  "code": "sql/covid19_data_exploration.sql",
+  "lang": "sql"
+ },
+ {
+  "id": "nashville",
+  "title": "Nashville Housing: Data Cleaning",
+  "tools": [
+   "SQL"
+  ],
+  "year": "MySQL",
+  "summary": "Standardised dates, populated missing property addresses with a self-join, split address strings into street / city / state (including a custom split-string function), normalised Y/N flags, removed duplicates and dropped unused columns.",
+  "images": [],
+  "links": [],
+  "code": "sql/nashville_housing_data_cleaning.sql",
+  "lang": "sql"
+ },
+ {
+  "id": "bi",
+  "title": "Construction Bidding: BI Challenge",
+  "tools": [
+   "PostgreSQL"
+  ],
+  "year": "PostgreSQL",
+  "summary": "Explored a construction bidding dataset (project counts, irregularities, geographic coverage, monthly registrations, budgets, bid status), then analysed subcontractor bid requests, time to first bid, awards by company size, decline reasons and conversion, ending with recommendations.",
+  "images": [],
+  "links": [
+   [
+    "Slide deck with visualisations",
+    "https://drive.google.com/file/d/1JIDnsaLXAx2qnWM86yfrRKLWF5B_ofHU/view?usp=sharing"
+   ]
+  ],
+  "code": "postgresql/bi_challenge.sql",
+  "lang": "sql"
+ },
+ {
+  "id": "taxi",
+  "title": "NYC Yellow Taxi Trips on Hadoop",
+  "tools": [
+   "Hive"
+  ],
+  "year": "HiveQL",
+  "summary": "Created a Hive table for NYC yellow-taxi trips (2015), loaded the CSV and answered questions such as total trips and total revenue with HiveQL.",
+  "images": [],
+  "links": [],
+  "code": "hive/nyc_yellow_taxi_case_study.hql",
+  "lang": "sql"
+ },
+ {
+  "id": "movies",
+  "title": "Movie Industry: Exploratory Data Analysis",
+  "tools": [
+   "Python"
+  ],
+  "year": "pandas · seaborn",
+  "summary": "Investigated which attributes drive a film's success: inflation-adjusted profit and margins, budget vs. profit, the top performers, and what to spend for a profitable movie.",
+  "images": [],
+  "links": [
+   [
+    "Full write-up",
+    "https://github.com/PriyankaJhaTheAnalyst/Python_MoviesIndustry_EDA/blob/main/README.md"
+   ]
+  ],
+  "code": "python/movie_industry_eda.ipynb",
+  "lang": "python"
+ },
+ {
+  "id": "superstore",
+  "title": "Superstore: 5-Dashboard Deep Dive",
+  "tools": [
+   "Tableau"
+  ],
+  "year": "Tableau Public",
+  "summary": "KPI, top-down, Q&A, bottom-up and geographic dashboards on Superstore sales and profit.",
+  "images": [
+   "visuals/KPIDashboard.png",
+   "visuals/TopDownDashboard.png",
+   "visuals/QADashboard.png",
+   "visuals/BottomUpDashboard.png",
+   "visuals/GeoChart.png"
+  ],
+  "links": [
+   [
+    "Tableau dashboards",
+    "https://public.tableau.com/app/profile/priyankajhatheanalyst/viz/SuperStoreDataset5Dashboards/1KPIDashboard"
+   ]
+  ]
+ },
+ {
+  "id": "retail",
+  "title": "Retail Pricing Analytics",
+  "tools": [
+   "Tableau"
+  ],
+  "year": "Tableau Public",
+  "summary": "Price, demand and margin analysis across retail product categories.",
+  "images": [
+   "visuals/RetailPricingAnalytics.png"
+  ],
+  "links": [
+   [
+    "Tableau dashboard",
+    "https://public.tableau.com/app/profile/priyankajhatheanalyst/viz/RetailPriceAnalyticsDashboard/RetailPricingAnalytics"
+   ]
+  ]
+ },
+ {
+  "id": "ecom",
+  "title": "E-commerce Sales",
+  "tools": [
+   "Tableau"
+  ],
+  "year": "Tableau Public",
+  "summary": "Exploratory visual analysis of e-commerce sales by category, region and time.",
+  "images": [
+   "visuals/E-commerceRetail.png"
+  ],
+  "links": [
+   [
+    "Tableau dashboard",
+    "https://public.tableau.com/app/profile/priyankajhatheanalyst/viz/eCommerceSales_16310934566250/ExploratoryVisualAnalysis"
+   ]
+  ]
+ },
+ {
+  "id": "grover",
+  "title": "GROVER Junior Data Analyst Case Study",
+  "tools": [
+   "Tableau"
+  ],
+  "year": "Tableau Public",
+  "summary": "Case-study dashboard for a subscription rental business: orders, revenue and customer behaviour.",
+  "images": [
+   "visuals/GroverDataAnalystDashboard.png"
+  ],
+  "links": [
+   [
+    "Tableau dashboard",
+    "https://public.tableau.com/views/GROVERJuniorDataAnalystCaseStudy/GroverDataAnalystDashboard"
+   ]
+  ]
+ },
+ {
+  "id": "municipality",
+  "title": "Municipality Data Analysis",
+  "tools": [
+   "Tableau"
+  ],
+  "year": "Tableau Public",
+  "summary": "Municipal indicators compared across districts.",
+  "images": [
+   "visuals/MunicipalityDataAnalysisDashboard.png"
+  ],
+  "links": [
+   [
+    "Tableau dashboard",
+    "https://public.tableau.com/views/MunicipalityDashboard/Municipality"
+   ]
+  ]
+ },
+ {
+  "id": "co2",
+  "title": "World Bank CO₂ Emissions",
+  "tools": [
+   "Tableau"
+  ],
+  "year": "Tableau Public",
+  "summary": "CO₂ emissions by country and over time from World Bank data.",
+  "images": [
+   "visuals/WorldBankCO2Emission.png"
+  ],
+  "links": [
+   [
+    "Tableau dashboard",
+    "https://public.tableau.com/views/WorldBankCo2Emissions_16149182681650/Dashboard1"
+   ]
+  ]
+ },
+ {
+  "id": "bus",
+  "title": "London Bus Safety",
+  "tools": [
+   "Tableau"
+  ],
+  "year": "Tableau Public",
+  "summary": "Incidents on London buses by operator, route type and injury severity.",
+  "images": [
+   "visuals/LondonBusSafety.png"
+  ],
+  "links": [
+   [
+    "Tableau dashboard",
+    "https://public.tableau.com/views/TableauCertificationCourse2/ChartsDashboard"
+   ]
+  ]
+ },
+ {
+  "id": "wfh",
+  "title": "#MakeoverMonday: Benefits of Working from Home",
+  "tools": [
+   "Tableau"
+  ],
+  "year": "2020 · Week 32",
+  "summary": "Makeover of a survey chart on the perceived benefits of remote work.",
+  "images": [
+   "visuals/WorkFromHome.png"
+  ],
+  "links": [
+   [
+    "Tableau dashboard",
+    "https://public.tableau.com/views/MakeoverMonday2020Week32BenefitsofWorkingfromHome/WORKFROMHOME"
+   ]
+  ]
+ },
+ {
+  "id": "xl-sales",
+  "title": "Sales Performance Dashboard",
+  "tools": [
+   "Excel"
+  ],
+  "year": "Excel",
+  "summary": "Interactive Superstore sales dashboard built with pivot charts and slicers.",
+  "images": [
+   "visuals/excel/Dashboards.png"
+  ],
+  "links": [
+   [
+    "Workbook",
+    "excel/sales_performance_dashboard.xlsx"
+   ]
+  ]
+ },
+ {
+  "id": "xl-lookup",
+  "title": "Network Infrastructure: LOOKUP, INDEX, MATCH, SUMIFS",
+  "tools": [
+   "Excel"
+  ],
+  "year": "Excel",
+  "summary": "Lookup and conditional-aggregation formulas on NetTRON network infrastructure data.",
+  "images": [
+   "visuals/excel/INDEX.png",
+   "visuals/excel/LOOKUP.png"
+  ],
+  "links": [
+   [
+    "Workbook",
+    "excel/lookup_index_match_sumifs.xlsx"
+   ]
+  ]
+ },
+ {
+  "id": "xl-pivot",
+  "title": "Shipping Data: Pivot Reports",
+  "tools": [
+   "Excel"
+  ],
+  "year": "Excel",
+  "summary": "Pivot tables, pivot charts and slicers summarising shipping data.",
+  "images": [
+   "visuals/excel/PivotReports.png"
+  ],
+  "links": [
+   [
+    "Workbook",
+    "excel/pivot_tables_charts_slicers.xlsx"
+   ]
+  ]
+ },
+ {
+  "id": "xl-model",
+  "title": "Project Costing Model: Scenario Manager & Solver",
+  "tools": [
+   "Excel"
+  ],
+  "year": "Excel",
+  "summary": "What-if analysis of a project costing model with Scenario Manager, plus optimisation with Solver.",
+  "images": [
+   "visuals/excel/DataModeling.png",
+   "visuals/excel/Solver.png",
+   "visuals/excel/ScenarioManager.png"
+  ],
+  "links": [
+   [
+    "Workbook",
+    "excel/scenario_manager_solver.xlsx"
+   ]
+  ]
+ }
+]
