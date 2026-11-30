@@ -1,0 +1,104 @@
+{
+  "description": "Provenance for every real (non-synthetic) file shipped in data/raw. Nothing in data/raw was modified after download. Synthetic data lives only in data/synthetic and every row carries is_synthetic=true.",
+  "files": [
+    {
+      "path": "data/raw/dataco/DataCoSupplyChainDataset.csv.gz",
+      "dataset": "DataCo SMART Supply Chain (Kaggle: shashwatwork/dataco-smart-supply-chain-for-big-data-analysis; Constante et al., Mendeley Data 2019)",
+      "retrieved_from": "https://raw.githubusercontent.com/ashishpatel26/DataCo-SMART-SUPPLY-CHAIN-FOR-BIG-DATA-ANALYSIS/main/DataCoSupplyChainDataset.csv",
+      "note": "GitHub mirror of the Kaggle file (Kaggle host not reachable from build sandbox). Canonical: https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis. Stored gzip-compressed (lossless); sha256/bytes refer to the decompressed original CSV.",
+      "retrieved_on": "2026-11-30",
+      "sha256": "994b3c8d24049cc46bf20e8161fedece9a9b95376cc0dc929921d76cf6b9bc0d",
+      "bytes": 95729629,
+      "source_last_updated": null,
+      "is_synthetic": false
+    },
+    {
+      "path": "data/raw/worldbank/LP.LPI.OVRL.XQ.csv",
+      "dataset": "World Bank WDI bulk CSV: Logistics Performance Index overall",
+      "retrieved_from": "https://raw.githubusercontent.com/ShaikArfaAnjum/VentureForgeAI/main/data/API_LP.LPI.OVRL.XQ_DS2_en_csv_v2_4688.csv",
+      "note": "Unmodified World Bank bulk export (api.worldbank.org/v2/en/indicator/LP.LPI.OVRL.XQ?downloadformat=csv) mirrored on GitHub",
+      "retrieved_on": "2026-11-30",
+      "sha256": "8a15e0782ea7f5cf2ba31942c717f7bb0eea41793f2bcbdb0b085766d16362cf",
+      "bytes": 88333,
+      "source_last_updated": "2026-07-01",
+      "is_synthetic": false
+    },
+    {
+      "path": "data/raw/worldbank/PV.EST.csv",
+      "dataset": "World Bank WGI: Political Stability and Absence of Violence (estimate)",
+      "retrieved_from": "https://raw.githubusercontent.com/hayrullahalper/NumPie/main/Dataset/API_PV.EST_DS2_en_csv_v2_126909.csv",
+      "note": "Unmodified World Bank bulk export mirrored on GitHub",
+      "retrieved_on": "2026-11-30",
+      "sha256": "b47804760963987ac003083e9d1d070777d6f48647f20db02f03dc89280bfe8e",
+      "bytes": 164679,
+      "source_last_updated": "2025-10-07",
+      "is_synthetic": false
+    },
+    {
+      "path": "data/raw/worldbank/NE.TRD.GNFS.ZS.csv",
+      "dataset": "World Bank WDI: Trade (% of GDP)",
+      "retrieved_from": "https://raw.githubusercontent.com/hayrullahalper/NumPie/main/Dataset/API_NE.TRD.GNFS.ZS_DS2_en_csv_v2_242492.csv",
+      "note": "Unmodified World Bank bulk export mirrored on GitHub",
+      "retrieved_on": "2026-11-30",
+      "sha256": "aa9f15e996a5e89ad83d32c0892ffde9d5181a5eead3da6859c118f0a086cd56",
+      "bytes": 244804,
+      "source_last_updated": "2025-10-07",
+      "is_synthetic": false
+    },
+    {
+      "path": "data/raw/worldbank/FP.CPI.TOTL.ZG.csv",
+      "dataset": "World Bank WDI: Inflation, consumer prices (annual %)",
+      "retrieved_from": "https://raw.githubusercontent.com/insper-classroom/22-2a-cd-p2-grupo_joaovoa/main/API_FP.CPI.TOTL.ZG_DS2_en_csv_v2_4701153.csv",
+      "note": "Unmodified World Bank bulk export mirrored on GitHub",
+      "retrieved_on": "2026-11-30",
+      "sha256": "c9324bdacc61122af152e3ce56fd8d492ba0b35a9728bfa47a6acc604637d5c6",
+      "bytes": 239291,
+      "source_last_updated": "2022-09-16",
+      "is_synthetic": false
+    },
+    {
+      "path": "data/raw/worldbank/NY.GDP.MKTP.KD.ZG.csv",
+      "dataset": "World Bank WDI: GDP growth (annual %)",
+      "retrieved_from": "https://raw.githubusercontent.com/junghoon-shin/guide-to-wise-investing/master/gdp_growth/API_NY.GDP.MKTP.KD.ZG_DS2_en_csv_v2_3628907.csv",
+      "note": "Unmodified World Bank bulk export mirrored on GitHub",
+      "retrieved_on": "2026-11-30",
+      "sha256": "cde33d1b8c9ae82ce1cd0f69c1c1b3833e4d26cb6d609b653819714cfec34f38",
+      "bytes": 262985,
+      "source_last_updated": "2022-02-15",
+      "is_synthetic": false
+    },
+    {
+      "path": "data/raw/worldbank/country_metadata.csv",
+      "dataset": "World Bank country metadata (region, income group)",
+      "retrieved_from": "https://raw.githubusercontent.com/ShaikArfaAnjum/VentureForgeAI/main/data/Metadata_Country_API_LP.LPI.OVRL.XQ_DS2_en_csv_v2_4688.csv",
+      "note": "Unmodified World Bank bulk export metadata",
+      "retrieved_on": "2026-11-30",
+      "sha256": "34e21261657e294e3918564cf3b6306e2d16f98d321e0a88b80445dc3bfbe3d6",
+      "bytes": 64262,
+      "source_last_updated": null,
+      "is_synthetic": false
+    },
+    {
+      "path": "data/raw/geo/country_centroids.csv",
+      "dataset": "Country centroids (derived from public-domain country boundaries)",
+      "retrieved_from": "https://raw.githubusercontent.com/gavinr/world-countries-centroids/master/dist/countries.csv",
+      "note": "gavinr/world-countries-centroids",
+      "retrieved_on": "2026-11-30",
+      "sha256": "e7d51b72b7bd35896f94fb0181f7fecf58923846ad995465111ee4c31fac8d3d",
+      "bytes": 16235,
+      "source_last_updated": null,
+      "is_synthetic": false
+    },
+    {
+      "path": "data/raw/geo/unlocode_code_list.csv",
+      "dataset": "UN/LOCODE code list (UNECE) incl. port function flags and coordinates",
+      "retrieved_from": "https://raw.githubusercontent.com/datasets/un-locode/main/data/code-list.csv",
+      "note": "datahub.io core dataset mirror of UNECE UN/LOCODE",
+      "retrieved_on": "2026-11-30",
+      "sha256": "1dc3bf5baf762ae644ec4247fefcb58f92cb1720fa84170417d71598b77843f0",
+      "bytes": 7320947,
+      "source_last_updated": null,
+      "is_synthetic": false
+    }
+  ]
+}

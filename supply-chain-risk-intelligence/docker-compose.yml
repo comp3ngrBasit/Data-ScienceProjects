@@ -1,0 +1,70 @@
+# docker compose up -d                 -> PostGIS, Redis, API (+ built dashboard), web (nginx), MLflow UI
+# docker compose --profile orchestration up -d   -> + Airflow (scheduled ingestion & retraining)
+name: scrip
+
+x-api-env: &api-env
+  SCRIP_DATABASE_URL: postgresql+psycopg://scrip:${POSTGRES_PASSWORD:-scrip}@db:5432/scrip
+  SCRIP_REDIS_URL: redis://redis:6379/0
+  SCRIP_MLFLOW_TRACKING_URI: sqlite:////app/mlruns/mlflow.db
+  SCRIP_COMTRADE_API_KEY: ${SCRIP_COMTRADE_API_KEY:-}
+  SCRIP_ANTHROPIC_API_KEY: ${SCRIP_ANTHROPIC_API_KEY:-}
+  SCRIP_NOAA_USER_AGENT: ${SCRIP_NOAA_USER_AGENT:-scrip-supply-chain-risk (ops@example.com)}
+  SCRIP_KAGGLE_USERNAME: ${SCRIP_KAGGLE_USERNAME:-}
+  SCRIP_KAGGLE_KEY: ${SCRIP_KAGGLE_KEY:-}
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment: { POSTGRES_DB: scrip, POSTGRES_USER: scrip, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-scrip}" }
+    volumes: [pgdata:/var/lib/postgresql/data, ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U scrip"], interval: 5s, retries: 20 }
+    ports: ["5432:5432"]
+
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 20 }
+
+  bootstrap:   # one-shot: load shipped real snapshots + model outputs into PostGIS, then try live sources
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment: *api-env
+    depends_on: { db: { condition: service_healthy } }
+    volumes: [mlruns:/app/mlruns]
+    command: >
+      sh -c "python -m scrip.pipelines.cli ingest --offline && python -m scrip.pipelines.cli seed &&
+             (python -m scrip.pipelines.cli ingest --source noaa; python -m scrip.pipelines.cli ingest --source gdelt;
+              python -m scrip.pipelines.cli ingest --source worldbank; python -m scrip.pipelines.cli seed) || true"
+    restart: "no"
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment: *api-env
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      bootstrap: { condition: service_completed_successfully }
+    volumes: [mlruns:/app/mlruns]
+    ports: ["8000:8000"]
+
+  web:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    depends_on: [api]
+    ports: ["8080:80"]
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.1.0
+    command: mlflow server --backend-store-uri sqlite:////mlruns/mlflow.db --host 0.0.0.0 --port 5000
+    volumes: [mlruns:/mlruns]
+    ports: ["5000:5000"]
+
+  airflow:
+    profiles: [orchestration]
+    build: { context: ., dockerfile: airflow/Dockerfile }
+    environment:
+      <<: *api-env
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    volumes: [./airflow/dags:/opt/airflow/dags, mlruns:/app/mlruns]
+    depends_on: { db: { condition: service_healthy } }
+    command: standalone
+    ports: ["8081:8080"]
+
+volumes: { pgdata: {}, mlruns: {} }

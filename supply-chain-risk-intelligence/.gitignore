@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/scrip.db
+data/raw/api_cache/
+frontend/node_modules/
+mlruns/artifacts/
+.pytest_cache/
