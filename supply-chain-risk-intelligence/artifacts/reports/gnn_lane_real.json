@@ -1,0 +1,11 @@
+{
+ "n_countries": 44,
+ "eval": "5-fold CV over countries; target = test-window late rate",
+ "wmae": {
+  "historical_rate_baseline": 0.026880787544546876,
+  "global_mean_baseline": 0.02070871810677336,
+  "gradient_boosting": 0.022866339450838945,
+  "graphsage_gnn": 0.032158481158465216
+ },
+ "spearman_gnn": 0.505250547452555
+}

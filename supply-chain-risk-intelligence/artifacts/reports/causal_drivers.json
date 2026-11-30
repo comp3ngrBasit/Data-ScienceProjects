@@ -1,0 +1,326 @@
+{
+ "method": "DML partially linear model, LightGBM nuisances, 3-fold cross-fitting",
+ "outcome": "late delivery (0/1) -> theta in probability units",
+ "sample": 40000,
+ "drivers": {
+  "first_class_vs_standard": {
+   "description": "Ship First Class instead of Standard Class",
+   "n": 30112,
+   "confounders": [
+    "market",
+    "department",
+    "category",
+    "customer_segment",
+    "payment_type",
+    "quantity",
+    "product_price",
+    "discount_rate",
+    "order_n_items",
+    "dow",
+    "hour",
+    "month",
+    "order_region",
+    "lpi"
+   ],
+   "estimate": {
+    "theta": 0.5990611765243374,
+    "se": 0.0033937251591617053,
+    "ci95": [
+     0.5924094752123805,
+     0.6057128778362943
+    ],
+    "p_value": 0.0,
+    "residual_treatment_var": 0.16065705648035622
+   },
+   "naive_difference": 0.5976502069657565,
+   "refutation": {
+    "placebo_theta": 0.0010951458481700841,
+    "placebo_passes": true,
+    "random_common_cause_theta": 0.5935885199376411,
+    "rcc_passes": true,
+    "subset_theta": 0.598308940326441,
+    "subset_passes": true
+   },
+   "verdict": "robust causal driver"
+  },
+  "second_class_vs_standard": {
+   "description": "Ship Second Class instead of Standard Class",
+   "n": 31697,
+   "confounders": [
+    "market",
+    "department",
+    "category",
+    "customer_segment",
+    "payment_type",
+    "quantity",
+    "product_price",
+    "discount_rate",
+    "order_n_items",
+    "dow",
+    "hour",
+    "month",
+    "order_region",
+    "lpi"
+   ],
+   "estimate": {
+    "theta": 0.39502870844918875,
+    "se": 0.0055878270723098275,
+    "ci95": [
+     0.3840765673874615,
+     0.405980849510916
+    ],
+    "p_value": 0.0,
+    "residual_treatment_var": 0.18356775297347896
+   },
+   "naive_difference": 0.3949509781739827,
+   "refutation": {
+    "placebo_theta": -0.0005664921199138914,
+    "placebo_passes": true,
+    "random_common_cause_theta": 0.39325449191987666,
+    "rcc_passes": true,
+    "subset_theta": 0.39217996567128816,
+    "subset_passes": true
+   },
+   "verdict": "robust causal driver"
+  },
+  "same_day_vs_standard": {
+   "description": "Ship Same Day instead of Standard Class",
+   "n": 26025,
+   "confounders": [
+    "market",
+    "department",
+    "category",
+    "customer_segment",
+    "payment_type",
+    "quantity",
+    "product_price",
+    "discount_rate",
+    "order_n_items",
+    "dow",
+    "hour",
+    "month",
+    "order_region",
+    "lpi"
+   ],
+   "estimate": {
+    "theta": 0.06739006789534906,
+    "se": 0.010636776566513484,
+    "ci95": [
+     0.04654198582498263,
+     0.08823814996571548
+    ],
+    "p_value": 2.3646173907820867e-10,
+    "residual_treatment_var": 0.07331869879403312
+   },
+   "naive_difference": 0.06918720886328977,
+   "refutation": {
+    "placebo_theta": 0.00014204908151706227,
+    "placebo_passes": true,
+    "random_common_cause_theta": 0.06859068314897793,
+    "rcc_passes": true,
+    "subset_theta": 0.05926587226397563,
+    "subset_passes": true
+   },
+   "verdict": "robust causal driver"
+  },
+  "destination_lpi_per_point": {
+   "description": "+1 point World Bank LPI at destination country",
+   "n": 39909,
+   "confounders": [
+    "market",
+    "department",
+    "category",
+    "customer_segment",
+    "payment_type",
+    "quantity",
+    "product_price",
+    "discount_rate",
+    "order_n_items",
+    "dow",
+    "hour",
+    "month",
+    "shipping_mode",
+    "pol_stab",
+    "gdp_growth"
+   ],
+   "estimate": {
+    "theta": -0.0007307447491063266,
+    "se": 0.044723274127431996,
+    "ci95": [
+     -0.08838836203887303,
+     0.08692687254066038
+    ],
+    "p_value": 0.9869637448800319,
+    "residual_treatment_var": 0.0019269565020344807
+   },
+   "naive_difference": 0.010884066940379434,
+   "refutation": {
+    "placebo_theta": -0.003435481945773391,
+    "placebo_passes": true,
+    "random_common_cause_theta": -0.0011068929623025852,
+    "rcc_passes": true,
+    "subset_theta": 0.0887218389580132,
+    "subset_passes": true
+   },
+   "verdict": "no material causal effect"
+  },
+  "destination_political_stability": {
+   "description": "+1 unit WGI political stability at destination",
+   "n": 39952,
+   "confounders": [
+    "market",
+    "department",
+    "category",
+    "customer_segment",
+    "payment_type",
+    "quantity",
+    "product_price",
+    "discount_rate",
+    "order_n_items",
+    "dow",
+    "hour",
+    "month",
+    "shipping_mode",
+    "lpi",
+    "gdp_growth"
+   ],
+   "estimate": {
+    "theta": 0.029003003247549966,
+    "se": 0.029244554816416784,
+    "ci95": [
+     -0.028316324192626932,
+     0.08632233068772686
+    ],
+    "p_value": 0.3213242320740872,
+    "residual_treatment_var": 0.004889002925920538
+   },
+   "naive_difference": 0.0011687316170242684,
+   "refutation": {
+    "placebo_theta": 0.0006968171442280381,
+    "placebo_passes": true,
+    "random_common_cause_theta": 0.03818039903483528,
+    "rcc_passes": true,
+    "subset_theta": -0.008266192364816495,
+    "subset_passes": true
+   },
+   "verdict": "no material causal effect"
+  },
+  "weekend_order": {
+   "description": "Order placed on a weekend",
+   "n": 40000,
+   "confounders": [
+    "market",
+    "department",
+    "category",
+    "customer_segment",
+    "payment_type",
+    "quantity",
+    "product_price",
+    "discount_rate",
+    "order_n_items",
+    "hour",
+    "month",
+    "shipping_mode",
+    "order_region"
+   ],
+   "estimate": {
+    "theta": 0.0007720591331893266,
+    "se": 0.004669265832904011,
+    "ci95": [
+     -0.008379701899302535,
+     0.009923820165681187
+    ],
+    "p_value": 0.8686691756525402,
+    "residual_treatment_var": 0.20290047085032115
+   },
+   "naive_difference": -0.002350961318092093,
+   "refutation": {
+    "placebo_theta": -0.003486281716652609,
+    "placebo_passes": true,
+    "random_common_cause_theta": 0.0010240443703350495,
+    "rcc_passes": true,
+    "subset_theta": 0.0025683462362028073,
+    "subset_passes": true
+   },
+   "verdict": "no material causal effect"
+  },
+  "large_basket_3plus": {
+   "description": "Order with 3+ line items",
+   "n": 40000,
+   "confounders": [
+    "market",
+    "department",
+    "category",
+    "customer_segment",
+    "payment_type",
+    "quantity",
+    "product_price",
+    "discount_rate",
+    "dow",
+    "hour",
+    "month",
+    "shipping_mode",
+    "order_region"
+   ],
+   "estimate": {
+    "theta": 0.003497674579208296,
+    "se": 0.005276401870663881,
+    "ci95": [
+     -0.006844073087292911,
+     0.013839422245709502
+    ],
+    "p_value": 0.5074009408012969,
+    "residual_treatment_var": 0.15931831702452065
+   },
+   "naive_difference": 0.007715154318962969,
+   "refutation": {
+    "placebo_theta": -0.0026203354560831336,
+    "placebo_passes": true,
+    "random_common_cause_theta": 0.002349023188822432,
+    "rcc_passes": true,
+    "subset_theta": 0.0005374884597423381,
+    "subset_passes": true
+   },
+   "verdict": "no material causal effect"
+  },
+  "discount_rate_per_10pp": {
+   "description": "+10 pp item discount",
+   "n": 40000,
+   "confounders": [
+    "market",
+    "department",
+    "category",
+    "customer_segment",
+    "payment_type",
+    "quantity",
+    "product_price",
+    "order_n_items",
+    "dow",
+    "hour",
+    "month",
+    "shipping_mode",
+    "order_region"
+   ],
+   "estimate": {
+    "theta": -0.0008950052604884147,
+    "se": 0.0029589695100548574,
+    "ci95": [
+     -0.006694585500195935,
+     0.004904574979219106
+    ],
+    "p_value": 0.7622923177256995,
+    "residual_treatment_var": 0.5001542614308866
+   },
+   "naive_difference": -0.00015463371902510356,
+   "refutation": {
+    "placebo_theta": -0.0019699800311822925,
+    "placebo_passes": true,
+    "random_common_cause_theta": -0.0017560840423212582,
+    "rcc_passes": true,
+    "subset_theta": 0.001217344818186938,
+    "subset_passes": true
+   },
+   "verdict": "no material causal effect"
+  }
+ }
+}

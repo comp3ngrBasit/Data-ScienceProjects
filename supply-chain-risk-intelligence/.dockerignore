@@ -1,0 +1,6 @@
+.venv
+**/__pycache__
+frontend/node_modules
+data/scrip.db
+data/raw/api_cache
+.git

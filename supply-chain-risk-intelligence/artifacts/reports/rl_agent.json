@@ -1,0 +1,174 @@
+{
+ "version": "202611301609",
+ "timesteps": 400000,
+ "eval_episodes": 300,
+ "policies": {
+  "ppo": {
+   "mean_cost": 1004920.1841603447,
+   "cost_95ci": [
+    992357.1106681299,
+    1017483.2576525594
+   ],
+   "mean_fill_rate": 0.9043917294891961,
+   "p5_fill_rate": 0.7873373247246481,
+   "paired_diff_vs_risk_aware": -44031.78569763113,
+   "paired_diff_95ci": [
+    -55507.968024841604,
+    -32555.603370420657
+   ]
+  },
+  "risk_aware_heuristic": {
+   "mean_cost": 1048951.9698579756,
+   "cost_95ci": [
+    1039415.1723865019,
+    1058488.7673294493
+   ],
+   "mean_fill_rate": 0.8979652338050563,
+   "p5_fill_rate": 0.833459827069377,
+   "paired_diff_vs_risk_aware": 0.0,
+   "paired_diff_95ci": [
+    0.0,
+    0.0
+   ]
+  },
+  "cheapest_supplier": {
+   "mean_cost": 1167288.9556345777,
+   "cost_95ci": [
+    1140980.515854057,
+    1193597.3954150984
+   ],
+   "mean_fill_rate": 0.8260014787610594,
+   "p5_fill_rate": 0.6110027935610973,
+   "paired_diff_vs_risk_aware": 118336.98577660188,
+   "paired_diff_95ci": [
+    95875.1846474227,
+    140798.78690578105
+   ]
+  },
+  "lowest_risk_supplier": {
+   "mean_cost": 1309448.3576522486,
+   "cost_95ci": [
+    1290336.3505349248,
+    1328560.3647695724
+   ],
+   "mean_fill_rate": 0.8340579402972996,
+   "p5_fill_rate": 0.6748973360492969,
+   "paired_diff_vs_risk_aware": 260496.3877942729,
+   "paired_diff_95ci": [
+    243436.1004520815,
+    277556.67513646424
+   ]
+  }
+ },
+ "config": {
+  "components": {
+   "PCB assemblies": [
+    {
+     "supplier_id": "PCB-CNSNZ",
+     "label": "CNSNZ (CHN)",
+     "iso3": "CHN",
+     "region": "East Asia & Pacific",
+     "unit_cost": 17.55,
+     "lead_weeks": 4,
+     "p90": 0.07,
+     "choke_exposed": true
+    },
+    {
+     "supplier_id": "PCB-TWHSZ",
+     "label": "TWHSZ (TWN)",
+     "iso3": "TWN",
+     "region": "East Asia & Pacific",
+     "unit_cost": 19.13,
+     "lead_weeks": 4,
+     "p90": 0.05,
+     "choke_exposed": true
+    },
+    {
+     "supplier_id": "PCB-MYPEN",
+     "label": "MYPEN (MYS)",
+     "iso3": "MYS",
+     "region": "East Asia & Pacific",
+     "unit_cost": 20.52,
+     "lead_weeks": 5,
+     "p90": 0.04,
+     "choke_exposed": false
+    }
+   ],
+   "Li-ion cells": [
+    {
+     "supplier_id": "LI--CNNBO",
+     "label": "CNNBO (CHN)",
+     "iso3": "CHN",
+     "region": "East Asia & Pacific",
+     "unit_cost": 9.04,
+     "lead_weeks": 5,
+     "p90": 0.08,
+     "choke_exposed": true
+    },
+    {
+     "supplier_id": "LI--KRUSN",
+     "label": "KRUSN (KOR)",
+     "iso3": "KOR",
+     "region": "East Asia & Pacific",
+     "unit_cost": 10.1,
+     "lead_weeks": 5,
+     "p90": 0.035,
+     "choke_exposed": false
+    },
+    {
+     "supplier_id": "LI--JPOSA",
+     "label": "JPOSA (JPN)",
+     "iso3": "JPN",
+     "region": "East Asia & Pacific",
+     "unit_cost": 11.2,
+     "lead_weeks": 6,
+     "p90": 0.03,
+     "choke_exposed": false
+    }
+   ],
+   "Packaging": [
+    {
+     "supplier_id": "PAC-CNCQI",
+     "label": "CNCQI (CHN)",
+     "iso3": "CHN",
+     "region": "East Asia & Pacific",
+     "unit_cost": 1.5,
+     "lead_weeks": 3,
+     "p90": 0.06,
+     "choke_exposed": false
+    },
+    {
+     "supplier_id": "PAC-MXTIJ",
+     "label": "MXTIJ (MEX)",
+     "iso3": "MEX",
+     "region": "Latin America & Caribbean",
+     "unit_cost": 1.62,
+     "lead_weeks": 4,
+     "p90": 0.05,
+     "choke_exposed": false
+    },
+    {
+     "supplier_id": "PAC-PLLOD",
+     "label": "PLLOD (POL)",
+     "iso3": "POL",
+     "region": "Europe & Central Asia",
+     "unit_cost": 1.83,
+     "lead_weeks": 5,
+     "p90": 0.03,
+     "choke_exposed": true
+    }
+   ]
+  },
+  "demand_scale": 1.0,
+  "holding_rate": 0.006,
+  "stockout_mult": 3.0,
+  "route_premium": 0.12,
+  "order_fixed": 150.0,
+  "alt_route_extra_weeks": 0,
+  "choke_p_week": 0.02,
+  "choke_extra_weeks": 2,
+  "recovery_mean_weeks": 3.0,
+  "region_shock_p": 0.01
+ },
+ "data": "demand: real DataCo weekly units (replayed); suppliers/dynamics: synthetic"
+}

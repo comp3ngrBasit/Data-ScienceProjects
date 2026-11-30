@@ -1,0 +1,88 @@
+{
+ "version": "202611301546",
+ "metrics": {
+  "test": {
+   "lightgbm_quantile": {
+    "wape": 0.07009477431840874,
+    "pinball_q10": 4.006414384682326,
+    "pinball_q50": 7.929042443178879,
+    "pinball_q90": 3.2460964918600532,
+    "interval80_coverage": 0.8618881118881119,
+    "interval80_mean_width": 44.05722825785032,
+    "n": 1144
+   },
+   "seasonal_naive": {
+    "wape": 0.10803041543026706,
+    "pinball_q10": 9.075034965034977,
+    "pinball_q50": 12.22027972027972,
+    "pinball_q90": 5.711573588698775,
+    "interval80_coverage": 0.7517482517482518,
+    "interval80_mean_width": 63.8900963024609,
+    "n": 1144
+   },
+   "moving_avg_4w": {
+    "wape": 0.06989811294510385,
+    "pinball_q10": 4.456254518859542,
+    "pinball_q50": 7.906796328671328,
+    "pinball_q90": 3.4585385570357925,
+    "interval80_coverage": 0.8103146853146853,
+    "interval80_mean_width": 45.74462900510009,
+    "n": 1144
+   },
+   "lightgbm_by_horizon_wape": {
+    "1": 0.07019456570997677,
+    "2": 0.07087777906937477,
+    "3": 0.06936039696816303,
+    "4": 0.06994635552612041
+   }
+  },
+  "shift": {
+   "lightgbm_quantile": {
+    "wape": 2.2559765538159398,
+    "pinball_q10": 55.78374815863049,
+    "pinball_q50": 48.190165830123824,
+    "pinball_q90": 30.755213382348963,
+    "interval80_coverage": 0.3434343434343434,
+    "interval80_mean_width": 24.653159534309737,
+    "n": 792
+   },
+   "seasonal_naive": {
+    "wape": 5.888048232651614,
+    "pinball_q10": 183.97767676767685,
+    "pinball_q50": 125.77525252525253,
+    "pinball_q90": 49.62646636379247,
+    "interval80_coverage": 0.31313131313131315,
+    "interval80_mean_width": 64.9758371973208,
+    "n": 792
+   },
+   "moving_avg_4w": {
+    "wape": 2.224856661543918,
+    "pinball_q10": 57.39903182895015,
+    "pinball_q50": 47.52541035353536,
+    "pinball_q90": 31.1226828045888,
+    "interval80_coverage": 0.33207070707070707,
+    "interval80_mean_width": 16.855586776035143,
+    "n": 792
+   },
+   "lightgbm_by_horizon_wape": {
+    "1": 1.869289223859759,
+    "2": 2.155809551465951,
+    "3": 2.3989053537475327,
+    "4": 2.5999020861905158
+   }
+  }
+ },
+ "volatility_by_department": {
+  "Apparel": 0.163,
+  "Book Shop": 0.001,
+  "Discs Shop": 0.001,
+  "Fan Shop": 0.152,
+  "Fitness": 0.63,
+  "Footwear": 0.24,
+  "Golf": 0.179,
+  "Health and Beauty": 0.001,
+  "Outdoors": 0.359,
+  "Pet Shop": 0.001,
+  "Technology": 0.001
+ }
+}

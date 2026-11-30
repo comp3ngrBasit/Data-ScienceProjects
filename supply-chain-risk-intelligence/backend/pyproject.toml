@@ -1,0 +1,15 @@
+[project]
+name = "scrip"
+version = "1.0.0"
+description = "Supply Chain Risk Intelligence Platform – disruption prediction, exposure simulation and mitigation"
+requires-python = ">=3.11"
+
+[project.scripts]
+scrip = "scrip.pipelines.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["scrip*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning", "ignore::UserWarning"]

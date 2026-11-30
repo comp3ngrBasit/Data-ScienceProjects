@@ -1,0 +1,30 @@
+locode,name,iso3,lat,lon,note
+CNSHA,Shanghai (Yangshan),CHN,30.63,122.07,city-level approx; UN/LOCODE row lacks coordinates
+CNNGB,Ningbo-Zhoushan,CHN,29.93,121.86,city-level approx
+CNSZX,Shenzhen,CHN,22.50,113.88,city-level approx
+CNTAO,Qingdao,CHN,36.07,120.32,city-level approx
+CNTSN,Tianjin,CHN,38.98,117.78,city-level approx
+CNXMN,Xiamen,CHN,24.45,118.07,city-level approx
+AEJEA,Jebel Ali,ARE,25.01,55.06,city-level approx
+EGPSD,Port Said,EGY,31.26,32.31,city-level approx
+TWKHH,Kaohsiung,TWN,22.61,120.28,city-level approx
+INNSA,Nhava Sheva (JNPT),IND,18.95,72.95,city-level approx
+INMUN,Mundra,IND,22.74,69.70,city-level approx
+PKKHI,Karachi,PAK,24.84,66.98,city-level approx
+OMSLL,Salalah,OMN,16.95,54.00,city-level approx
+DJJIB,Djibouti,DJI,11.60,43.13,city-level approx
+KEMBA,Mombasa,KEN,-4.06,39.66,city-level approx
+NGAPP,Lagos (Apapa),NGA,6.44,3.37,city-level approx
+MAPTM,Tanger Med,MAR,35.89,-5.50,city-level approx
+ESALG,Algeciras,ESP,36.13,-5.44,city-level approx
+ESVLC,Valencia,ESP,39.44,-0.32,city-level approx
+GBFXT,Felixstowe,GBR,51.95,1.31,city-level approx
+PLGDN,Gdansk,POL,54.40,18.67,city-level approx
+USSAV,Savannah,USA,32.08,-81.09,city-level approx
+USSEA,Seattle,USA,47.60,-122.34,city-level approx
+USSJU,San Juan,PRI,18.46,-66.10,city-level approx
+CAVAN,Vancouver,CAN,49.29,-123.11,city-level approx
+COCTG,Cartagena,COL,10.39,-75.53,city-level approx
+PABLB,Balboa,PAN,8.95,-79.57,city-level approx
+IDTPP,Tanjung Priok (Jakarta),IDN,-6.10,106.88,city-level approx
+PHMNL,Manila,PHL,14.60,120.95,city-level approx

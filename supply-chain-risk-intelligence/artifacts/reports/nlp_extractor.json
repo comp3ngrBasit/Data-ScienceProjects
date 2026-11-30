@@ -1,0 +1,58 @@
+{
+ "n_items": 40,
+ "category_micro_precision": 0.9,
+ "category_micro_recall": 0.972972972972973,
+ "category_micro_f1": 0.935064935064935,
+ "risk_detection": {
+  "tp": 30,
+  "fp": 0,
+  "fn": 0,
+  "tn": 10,
+  "accuracy": 1.0
+ },
+ "country_attribution_accuracy": 1.0,
+ "deescalation_handled": "2/2",
+ "per_category": {
+  "labor": {
+   "tp": 5,
+   "fp": 0,
+   "fn": 0
+  },
+  "weather": {
+   "tp": 7,
+   "fp": 0,
+   "fn": 0
+  },
+  "geopolitical": {
+   "tp": 6,
+   "fp": 0,
+   "fn": 0
+  },
+  "logistics": {
+   "tp": 5,
+   "fp": 3,
+   "fn": 0
+  },
+  "industrial": {
+   "tp": 5,
+   "fp": 0,
+   "fn": 1
+  },
+  "cyber": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0
+  },
+  "economic": {
+   "tp": 5,
+   "fp": 1,
+   "fn": 0
+  },
+  "health": {
+   "tp": 1,
+   "fp": 0,
+   "fn": 0
+  }
+ },
+ "caveat": "Author-written fixture of 40 headlines; indicates behaviour, not field accuracy."
+}
