@@ -25,7 +25,7 @@ Each folder is a self-contained project with its own README, setup instructions 
 | [supply-chain-forecasting](supply-chain-forecasting/) | Lightweight demand-forecasting and inventory-planning pipeline: leakage-safe 28-day forecasts, backtests against baselines, policy simulation, HTML dashboard | LightGBM, pandas |
 | [pharmacy-ai-assistant](pharmacy-ai-assistant/) | Prototype control panel for an omnichannel pharmacy AI receptionist (voice, WhatsApp, Instagram, Facebook, web; FR/EN/TR) with Duty Mode and medical-escalation rules | HTML, JS, LLM prompt design |
 | [inbox-command-center](inbox-command-center/) | Gmail command-center dashboard with auto-labelling. Screenshots and demo only; the source is not included | Gmail automation |
-| [scip-supply-chain-platform](scip-supply-chain-platform/) | Snapshot of **SCIP**. The maintained version lives in its own repository: [Data-science-projects-](https://github.com/comp3ngrBasit/Data-science-projects-) | — |
+| [scip-supply-chain-platform](scip-supply-chain-platform/) | Snapshot of **SCIP**. The maintained version lives in its own repository: [scip-supply-chain-intelligence](https://github.com/comp3ngrBasit/scip-supply-chain-intelligence) | — |
 | [urban-mobility-intelligence](urban-mobility-intelligence/) | Snapshot of **Urban Mobility Intelligence**. The maintained version lives in its own repository: [urban-mobility-intelligence](https://github.com/comp3ngrBasit/urban-mobility-intelligence) | — |
 
 ## Extended open-source projects
